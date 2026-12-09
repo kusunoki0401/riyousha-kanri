@@ -234,7 +234,7 @@
               <h1 id="headerAppTitle" class="text-base font-bold tracking-tight">食堂ホール座席表</h1>
               
               <!-- アプリ画面切り替えタブ（食堂座席表 ⇔ 居室マップ） -->
-              <div class="embed-hide inline-flex bg-slate-800 p-0.5 rounded-lg border border-slate-700">
+              <div class="inline-flex bg-slate-800 p-0.5 rounded-lg border border-slate-700">
                 <button id="btnModeSeats" onclick="switchAppMode('seats')" class="px-3 py-1 rounded-md text-xs font-bold transition bg-emerald-600 text-white shadow-sm flex items-center gap-1">
                   <span>🪑 食堂座席表</span>
                 </button>
@@ -2751,7 +2751,7 @@
       const basicEditBtn = document.getElementById('quickOpenBasicEditBtn');
       if (basicEditBtn) basicEditBtn.classList.toggle('hidden', !(person.roomNo && window.parent !== window && window.parent.openBasicInfoByRoom));
 
-      switchQuickModalTab('summary');
+      switchQuickModalTab('basic');
       document.getElementById('quickViewModal').classList.remove('hidden');
     }
 
