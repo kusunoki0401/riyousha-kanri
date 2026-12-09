@@ -85,7 +85,7 @@
             利用者情報管理システム
             <span class="text-[10px] sm:text-xs font-normal bg-emerald-700/80 px-2 py-0.5 rounded-full border border-emerald-600">利用者情報・座席表・居室・体重</span>
           </h1>
-          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.09-4</span></p>
+          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.09-5</span></p>
         </div>
       </div>
 
@@ -929,6 +929,16 @@
             <div class="bg-white p-2 rounded-xl border border-teal-200/80"><div class="text-[10px] font-bold text-slate-400">認定有効期間</div><div id="bcCarePeriod" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5"></div></div>
             <div class="bg-white p-2 rounded-xl border border-teal-200/80"><div class="text-[10px] font-bold text-slate-400">障害高齢者の自立度</div><div id="bcAdlInd" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5"></div></div>
             <div class="bg-white p-2 rounded-xl border border-teal-200/80"><div class="text-[10px] font-bold text-slate-400">認知症高齢者の自立度</div><div id="bcDementiaInd" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5"></div></div>
+          </div>
+        </div>
+
+        <div class="border border-emerald-200 bg-emerald-50/40 rounded-2xl p-3.5 space-y-2.5 text-xs">
+          <div class="font-black text-emerald-950">🍽️ 食事形態</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+            <div class="bg-white p-2 rounded-xl border border-emerald-200/80"><div class="text-[10px] font-bold text-slate-400">主食（量）</div><div id="bcMealStaple" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5">—</div></div>
+            <div class="bg-white p-2 rounded-xl border border-emerald-200/80"><div class="text-[10px] font-bold text-slate-400">副食</div><div id="bcMealSide" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5">—</div></div>
+            <div class="bg-white p-2 rounded-xl border border-emerald-200/80"><div class="text-[10px] font-bold text-slate-400">汁物（トロミ）</div><div id="bcMealSoup" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5">—</div></div>
+            <div class="bg-white p-2 rounded-xl border border-emerald-200/80"><div class="text-[10px] font-bold text-slate-400">制限食</div><div id="bcMealRestriction" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5">—</div></div>
           </div>
         </div>
 
@@ -3760,6 +3770,10 @@
       set("bcHospitalTel", d.hospitalTel);
       set("bcFamilyInfo", (d.familyInfo || []).join("\n"));
       set("bcHistory", d.medicalHistory);
+      set("bcMealStaple", `${d.staple || "常食"} (${d.stapleGram || "150g"})`);
+      set("bcMealSide", d.side || "常食");
+      set("bcMealSoup", `${!d.soupThick || d.soupThick === "なし" ? "トロミなし" : d.soupThick} (${d.soupGram || "100g"})`);
+      set("bcMealRestriction", d.mealRestriction || "制限なし");
       set("bcAddress", d.address);
       set("bcAdmission", res.admissionDate);
       const img = document.getElementById("bcPhoto");

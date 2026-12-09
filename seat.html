@@ -1172,6 +1172,16 @@
             </div>
           </div>
 
+          <div class="border border-emerald-200 bg-emerald-50/40 rounded-2xl p-3.5 space-y-2.5 text-xs">
+            <div class="font-black text-emerald-950">🍽️ 食事形態</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+              <div class="bg-white p-2 rounded-xl border border-emerald-200/80"><div class="text-[10px] font-bold text-slate-400">主食（量）</div><div id="quickBasicMealStaple" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5">—</div></div>
+              <div class="bg-white p-2 rounded-xl border border-emerald-200/80"><div class="text-[10px] font-bold text-slate-400">副食</div><div id="quickBasicMealSide" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5">—</div></div>
+              <div class="bg-white p-2 rounded-xl border border-emerald-200/80"><div class="text-[10px] font-bold text-slate-400">汁物（トロミ）</div><div id="quickBasicMealSoup" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5">—</div></div>
+              <div class="bg-white p-2 rounded-xl border border-emerald-200/80"><div class="text-[10px] font-bold text-slate-400">制限食</div><div id="quickBasicMealRestriction" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5">—</div></div>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div class="border border-indigo-200 bg-indigo-50/40 rounded-2xl p-3.5 space-y-2 text-xs">
               <div class="font-black text-indigo-950">🏥 かかりつけ医療機関</div>
@@ -2747,6 +2757,10 @@
       setText('quickBasicHospitalTel', bd.hospitalTel);
       setText('quickBasicFamilyInfo', (bd.familyInfo || []).join('\n'));
       setText('quickBasicAddress', bd.address);
+      setText('quickBasicMealStaple', `${person.staple}${person.stapleGram ? ` (${person.stapleGram})` : ''}`);
+      setText('quickBasicMealSide', person.side);
+      setText('quickBasicMealSoup', `${person.soupThick === 'なし' ? 'トロミなし' : person.soupThick}${person.soupGram ? ` (${person.soupGram})` : ''}`);
+      setText('quickBasicMealRestriction', person.mealRestriction || '制限なし');
       setText('quickBasicGenderAdmission', [sv.gender, sv.meta && sv.meta.admissionDate ? `入居 ${sv.meta.admissionDate}` : ''].filter(Boolean).join(' ／ '));
       const basicEditBtn = document.getElementById('quickOpenBasicEditBtn');
       if (basicEditBtn) basicEditBtn.classList.toggle('hidden', !(person.roomNo && window.parent !== window && window.parent.openBasicInfoByRoom));
