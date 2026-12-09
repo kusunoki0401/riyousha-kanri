@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>利用者管理システム</title>
+  <title>利用者情報管理システム</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons -->
@@ -82,10 +82,10 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight flex items-center gap-2">
-            利用者管理システム
+            利用者情報管理システム
             <span class="text-[10px] sm:text-xs font-normal bg-emerald-700/80 px-2 py-0.5 rounded-full border border-emerald-600">利用者情報・座席表・居室・体重</span>
           </h1>
-          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.07-1</span></p>
+          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.09-1</span></p>
         </div>
       </div>
 
@@ -172,14 +172,14 @@
       <button type="button" id="navTabResidents" class="nav-module-btn px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition bg-white text-slate-600 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 active:scale-95">
         <i data-lucide="users" class="w-4 h-4"></i><span>利用者情報</span>
       </button>
+      <button type="button" id="navTabWeight" class="nav-module-btn px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition bg-white text-slate-600 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 active:scale-95">
+        <i data-lucide="scale" class="w-4 h-4"></i><span>体重管理</span>
+      </button>
       <button type="button" id="navTabSeats" class="nav-module-btn px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition bg-white text-slate-600 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 active:scale-95">
         <i data-lucide="armchair" class="w-4 h-4"></i><span>座席表</span>
       </button>
       <button type="button" id="navTabRooms" class="nav-module-btn px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition bg-white text-slate-600 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 active:scale-95">
         <i data-lucide="door-open" class="w-4 h-4"></i><span>居室一覧</span>
-      </button>
-      <button type="button" id="navTabWeight" class="nav-module-btn px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition bg-white text-slate-600 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 active:scale-95">
-        <i data-lucide="scale" class="w-4 h-4"></i><span>体重管理</span>
       </button>
     </div>
 
@@ -894,38 +894,71 @@
 
 
 
-  <!-- 基本情報の編集（利用者情報タブ） -->
-  <div id="basicInfoModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[92vh] overflow-hidden flex flex-col">
-      <div class="bg-emerald-800 text-white px-5 py-3 flex items-center justify-between">
-        <h3 class="font-bold text-sm sm:text-base">基本情報 <span id="basicInfoTitle" class="font-normal"></span></h3>
-        <button type="button" id="basicInfoCloseBtn" class="text-emerald-100 hover:text-white text-xl leading-none">&times;</button>
-      </div>
-      <form id="basicInfoForm" class="p-5 space-y-3 overflow-y-auto text-xs sm:text-sm">
-        <p class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-2">氏名・性別・身長・要介護度・入居日は「カルテ」の編集から、食事形態やアセスメントは「座席表」「居室一覧」から入力します。</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label class="block"><span class="font-medium text-slate-700">ふりがな</span><input id="biKana" class="mt-1 w-full border border-slate-300 rounded-lg p-2"></label>
-          <label class="block"><span class="font-medium text-slate-700">生年月日</span><input type="date" id="biBirth" class="mt-1 w-full border border-slate-300 rounded-lg p-2"></label>
-          <label class="block"><span class="font-medium text-slate-700">認定有効期間（開始）</span><input type="date" id="biCareFrom" class="mt-1 w-full border border-slate-300 rounded-lg p-2"></label>
-          <label class="block"><span class="font-medium text-slate-700">認定有効期間（終了）</span><input type="date" id="biCareTo" class="mt-1 w-full border border-slate-300 rounded-lg p-2"></label>
-          <label class="block sm:col-span-2"><span class="font-medium text-slate-700">住所（入居前）</span><input id="biAddress" class="mt-1 w-full border border-slate-300 rounded-lg p-2"></label>
-          <label class="block"><span class="font-medium text-slate-700">主病院</span><input id="biHospital" class="mt-1 w-full border border-slate-300 rounded-lg p-2"></label>
-          <label class="block"><span class="font-medium text-slate-700">主治医</span><input id="biDoctor" class="mt-1 w-full border border-slate-300 rounded-lg p-2"></label>
-          <label class="block"><span class="font-medium text-slate-700">病院の連絡先</span><input id="biHospitalTel" class="mt-1 w-full border border-slate-300 rounded-lg p-2"></label>
-          <label class="block"><span class="font-medium text-slate-700">家族の表示名（座席表の家族欄）</span><input id="biFamily" class="mt-1 w-full border border-slate-300 rounded-lg p-2"></label>
-          <label class="block"><span class="font-medium text-slate-700">障害高齢者の日常生活自立度</span><input id="biAdlInd" class="mt-1 w-full border border-slate-300 rounded-lg p-2"></label>
-          <label class="block"><span class="font-medium text-slate-700">認知症高齢者の日常生活自立度</span><input id="biDementiaInd" class="mt-1 w-full border border-slate-300 rounded-lg p-2"></label>
+  <!-- 基本情報（利用者情報タブ）：基本情報の編集＋アセスメントの表示 -->
+  <div id="basicInfoModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-slate-50 rounded-2xl shadow-2xl max-w-5xl w-full max-h-[94vh] overflow-hidden flex flex-col">
+      <div class="bg-emerald-800 text-white px-4 sm:px-6 py-3 sm:py-4 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 class="font-bold text-base sm:text-xl leading-tight"><span id="basicInfoTitle"></span></h3>
+          <p id="basicInfoSub" class="text-xs sm:text-sm text-emerald-100 mt-1"></p>
         </div>
-        <label class="block"><span class="font-medium text-slate-700">家族構成・連絡先（1行に1件）</span><textarea id="biFamilyInfo" rows="5" class="mt-1 w-full border border-slate-300 rounded-lg p-2"></textarea></label>
-        <label class="block"><span class="font-medium text-slate-700">既往歴（1行に1件）</span><textarea id="biHistory" rows="5" class="mt-1 w-full border border-slate-300 rounded-lg p-2"></textarea></label>
-        <div class="flex flex-wrap justify-between gap-2 pt-2 border-t border-slate-100">
-          <button type="button" id="basicInfoKarteBtn" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">カルテを開く（氏名・介護度などの編集）</button>
-          <div class="flex gap-2">
-            <button type="button" id="basicInfoCancelBtn" class="px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-100">キャンセル</button>
-            <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold">保存</button>
+        <button type="button" id="basicInfoCloseBtn" aria-label="閉じる" class="text-emerald-100 hover:text-white text-2xl leading-none px-1">&times;</button>
+      </div>
+      <form id="basicInfoForm" class="flex-1 overflow-y-auto p-3 sm:p-5 text-sm">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- 左：基本情報（ここで編集） -->
+          <div class="space-y-3">
+            <h4 class="text-sm font-bold text-emerald-900 flex items-center gap-1.5"><i data-lucide="id-card" class="w-4 h-4"></i>基本情報<span class="text-[11px] font-normal text-slate-500">（ここで編集できます）</span></h4>
+            <fieldset class="rounded-xl border border-slate-200 bg-white p-3 space-y-2.5">
+              <legend class="px-1 text-xs font-bold text-slate-600">ご本人</legend>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label class="block"><span class="text-xs font-medium text-slate-600">ふりがな</span><input id="biKana" class="mt-1 w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></label>
+                <label class="block"><span class="text-xs font-medium text-slate-600">生年月日</span><input type="date" id="biBirth" class="mt-1 w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></label>
+                <label class="block sm:col-span-2"><span class="text-xs font-medium text-slate-600">住所（入居前）</span><input id="biAddress" class="mt-1 w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></label>
+              </div>
+            </fieldset>
+            <fieldset class="rounded-xl border border-slate-200 bg-white p-3 space-y-2.5">
+              <legend class="px-1 text-xs font-bold text-slate-600">介護認定・自立度</legend>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label class="block"><span class="text-xs font-medium text-slate-600">認定有効期間（開始）</span><input type="date" id="biCareFrom" class="mt-1 w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></label>
+                <label class="block"><span class="text-xs font-medium text-slate-600">認定有効期間（終了）</span><input type="date" id="biCareTo" class="mt-1 w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></label>
+                <label class="block"><span class="text-xs font-medium text-slate-600">障害高齢者の日常生活自立度</span><input id="biAdlInd" class="mt-1 w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></label>
+                <label class="block"><span class="text-xs font-medium text-slate-600">認知症高齢者の日常生活自立度</span><input id="biDementiaInd" class="mt-1 w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></label>
+              </div>
+            </fieldset>
+            <fieldset class="rounded-xl border border-slate-200 bg-white p-3 space-y-2.5">
+              <legend class="px-1 text-xs font-bold text-slate-600">医療</legend>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label class="block"><span class="text-xs font-medium text-slate-600">主病院</span><input id="biHospital" class="mt-1 w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></label>
+                <label class="block"><span class="text-xs font-medium text-slate-600">主治医</span><input id="biDoctor" class="mt-1 w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></label>
+                <label class="block sm:col-span-2"><span class="text-xs font-medium text-slate-600">病院の連絡先</span><input id="biHospitalTel" class="mt-1 w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></label>
+              </div>
+              <label class="block"><span class="text-xs font-medium text-slate-600">既往歴（1行に1件）</span><textarea id="biHistory" rows="4" class="mt-1 w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea></label>
+            </fieldset>
+            <fieldset class="rounded-xl border border-slate-200 bg-white p-3 space-y-2.5">
+              <legend class="px-1 text-xs font-bold text-slate-600">ご家族</legend>
+              <label class="block"><span class="text-xs font-medium text-slate-600">家族の表示名（座席表の家族欄）</span><input id="biFamily" class="mt-1 w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></label>
+              <label class="block"><span class="text-xs font-medium text-slate-600">家族構成・連絡先（1行に1件）</span><textarea id="biFamilyInfo" rows="4" class="mt-1 w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea></label>
+            </fieldset>
+          </div>
+          <!-- 右：アセスメント（表示のみ。編集は居室一覧） -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-sm font-bold text-indigo-900 flex items-center gap-1.5"><i data-lucide="clipboard-list" class="w-4 h-4"></i>アセスメント<span class="text-[11px] font-normal text-slate-500">（表示のみ）</span></h4>
+              <button type="button" id="basicInfoAssessEditBtn" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold border border-indigo-200">アセスメントを編集</button>
+            </div>
+            <p id="basicInfoAssessmentMeta" class="text-[11px] text-slate-500"></p>
+            <div id="basicInfoAssessment" class="space-y-3"></div>
           </div>
         </div>
       </form>
+      <div class="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-3 border-t border-slate-200 bg-white">
+        <button type="button" id="basicInfoKarteBtn" class="px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 text-xs font-bold">氏名・介護度・退所などの編集</button>
+        <div class="flex gap-2">
+          <button type="button" id="basicInfoCancelBtn" class="px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-100">閉じる</button>
+          <button type="submit" form="basicInfoForm" class="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold">基本情報を保存</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -3619,7 +3652,6 @@
           <td class="py-2.5 px-3">
             <div class="flex flex-wrap justify-center gap-1">
               <button type="button" data-act="basic" data-room="${escHtml(r.room)}" class="px-2 py-1 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold">基本情報</button>
-              <button type="button" data-act="karte" data-room="${escHtml(r.room)}" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">カルテ</button>
               <button type="button" data-act="assess" data-room="${escHtml(r.room)}" class="px-2 py-1 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold">アセスメント</button>
             </div>
           </td>
@@ -3658,7 +3690,37 @@
       document.getElementById("biBirth").value = res.birthDate || "";
       document.getElementById("biFamilyInfo").value = (d.familyInfo || []).join("\n");
       document.getElementById("biHistory").value = d.medicalHistory || "";
+      const age = ageOf(res.birthDate);
+      document.getElementById("basicInfoSub").textContent = [d.kana, res.gender, age !== "" ? age + "歳" : "", res.careLevel, res.admissionDate ? "入居 " + res.admissionDate : ""].filter(Boolean).join("　");
+      renderBasicInfoAssessment(d);
       document.getElementById("basicInfoModal").classList.remove("hidden");
+    }
+
+    // アセスメント（居室一覧で入力した内容）を基本情報画面に表示だけする
+    const BI_ASSESSMENT = [
+      ["食事", [["主食", d => [d.staple, d.stapleGram].filter(Boolean).join(" ")], ["副食", d => d.side], ["汁物", d => [d.soupThick && d.soupThick !== "なし" ? d.soupThick : "トロミなし", d.soupGram].filter(Boolean).join(" ")], ["食事制限", d => d.mealRestriction], ["カロリー等", d => d.mealCalorieNote], ["食事動作・食具", d => [d.mealAction, d.utensils].filter(Boolean).join("／")], ["嚥下・水分制限", d => [d.swallowing, d.waterLimit && "水分制限 " + d.waterLimit].filter(Boolean).join("／")], ["義歯・口腔ケア", d => [d.denture, d.oralCare && "口腔ケア " + d.oralCare].filter(Boolean).join("／")], ["アレルギー", d => d.allergy, "alert"]]],
+      ["お薬・医療", [["服薬", d => d.medicationAssist], ["内服薬", d => d.medication], ["血圧の目安", d => d.vitals], ["感染症", d => d.infection, "alert"], ["医療処置", d => d.medicalDevice], ["皮膚・褥瘡", d => d.skinBedsore], ["医療の注意", d => d.medicalNotes, "alert"]]],
+      ["身体・生活", [["麻痺・拘縮", d => d.paralysisContracture], ["移動・移乗", d => d.mobilityTransfer], ["基本動作", d => d.basicAdl], ["ADLの特記", d => d.adlNotes], ["排泄", d => d.excretion], ["排泄の特記", d => d.excretionNotes], ["入浴・更衣", d => d.bathDressing], ["意思疎通・感覚", d => d.mentalSensory]]]
+    ];
+
+    function renderBasicInfoAssessment(d) {
+      const box = document.getElementById("basicInfoAssessment");
+      const meta = [d.assessmentDate && "記入日 " + d.assessmentDate, d.assessor && "記入者 " + d.assessor].filter(Boolean).join("　");
+      document.getElementById("basicInfoAssessmentMeta").textContent = meta;
+      box.innerHTML = BI_ASSESSMENT.map(([title, rows]) => {
+        const items = rows.map(([label, get, kind]) => {
+          const v = String(get(d) || "").trim();
+          const warn = kind === "alert" && v && v !== "なし" && v !== "特になし";
+          return `<div class="py-1.5 grid grid-cols-[7rem_1fr] gap-2 border-b border-slate-100 last:border-0">
+            <dt class="text-slate-500">${escHtml(label)}</dt>
+            <dd class="${warn ? "font-bold text-rose-700" : v ? "text-slate-800" : "text-slate-300"} whitespace-pre-wrap break-words">${escHtml(v || "未入力")}</dd>
+          </div>`;
+        }).join("");
+        return `<section class="rounded-xl border border-slate-200 bg-white p-3">
+          <h5 class="text-xs font-bold text-indigo-800 mb-1">${escHtml(title)}</h5>
+          <dl class="text-xs sm:text-sm">${items}</dl>
+        </section>`;
+      }).join("");
     }
 
     function setupBasicInfoModal() {
@@ -3666,6 +3728,11 @@
       const close = () => { modal.classList.add("hidden"); basicInfoTarget = null; };
       document.getElementById("basicInfoCloseBtn").addEventListener("click", close);
       document.getElementById("basicInfoCancelBtn").addEventListener("click", close);
+      document.getElementById("basicInfoAssessEditBtn").addEventListener("click", () => {
+        const res = basicInfoTarget;
+        close();
+        if (res) openAssessment(res);
+      });
       document.getElementById("basicInfoKarteBtn").addEventListener("click", () => {
         const res = basicInfoTarget;
         close();
@@ -4150,7 +4217,6 @@
         if (!btn) return;
         const res = residentsList.find(r => String(r.room) === btn.dataset.room);
         if (!res) return;
-        if (btn.dataset.act === "karte") openResidentDetailModal(res);
         if (btn.dataset.act === "basic") openBasicInfoModal(res);
         if (btn.dataset.act === "assess") openAssessment(res);
       });
