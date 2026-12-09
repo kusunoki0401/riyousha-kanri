@@ -1101,6 +1101,9 @@
 
       <!-- カルテ表示タブバー（重複なしの2タブ構成） -->
       <div class="bg-slate-100 px-4 pt-2 border-b border-slate-200 flex flex-wrap gap-1.5 shrink-0 text-xs font-bold">
+        <button type="button" id="quickTabBtn0" onclick="switchQuickModalTab('basic')" class="px-3.5 py-2 rounded-t-xl text-slate-600 hover:text-slate-900">
+          🪪 基本情報
+        </button>
         <button type="button" id="quickTabBtn1" onclick="switchQuickModalTab('summary')" class="px-3.5 py-2 rounded-t-xl bg-white text-emerald-800 border-t border-x border-slate-200 shadow-2xs">
           📋 食事・お薬・既往歴・ご家族
         </button>
@@ -1144,6 +1147,55 @@
               </span>
             </div>
           </div>
+        </div>
+
+        <!-- ==================== セクション0：基本情報（介護認定・医療機関・ご家族・住所） ==================== -->
+        <div id="quickSectionBasic" class="space-y-4 hidden">
+          <div class="border border-teal-200 bg-teal-50/40 rounded-2xl p-3.5 space-y-2.5 text-xs">
+            <div class="font-black text-teal-950 flex flex-wrap items-center justify-between gap-2">
+              <span>📄 介護認定・自立度</span>
+              <span id="quickBasicCareLevel" class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300 text-[11px] font-black">—</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
+              <div class="bg-white p-2 rounded-xl border border-teal-200/80">
+                <div class="text-[10px] font-bold text-slate-400">認定有効期間</div>
+                <div id="quickBasicCarePeriod" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5">—</div>
+              </div>
+              <div class="bg-white p-2 rounded-xl border border-teal-200/80">
+                <div class="text-[10px] font-bold text-slate-400">障害高齢者の自立度</div>
+                <div id="quickBasicAdlInd" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5">—</div>
+              </div>
+              <div class="bg-white p-2 rounded-xl border border-teal-200/80">
+                <div class="text-[10px] font-bold text-slate-400">認知症高齢者の自立度</div>
+                <div id="quickBasicDementiaInd" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="border border-indigo-200 bg-indigo-50/40 rounded-2xl p-3.5 space-y-2 text-xs">
+              <div class="font-black text-indigo-950">🏥 かかりつけ医療機関</div>
+              <div class="bg-white p-2.5 rounded-xl border border-indigo-200 space-y-1">
+                <div><span class="text-[10px] font-bold text-slate-400 block">主病院</span><span id="quickBasicHospital" class="font-bold text-slate-800">—</span></div>
+                <div><span class="text-[10px] font-bold text-slate-400 block">主治医</span><span id="quickBasicDoctor" class="font-bold text-slate-800">—</span></div>
+                <div><span class="text-[10px] font-bold text-slate-400 block">連絡先</span><span id="quickBasicHospitalTel" class="font-bold text-slate-800">—</span></div>
+              </div>
+            </div>
+            <div class="border border-amber-200 bg-amber-50/40 rounded-2xl p-3.5 space-y-2 text-xs">
+              <div class="font-black text-amber-950">👪 家族構成・連絡先</div>
+              <div id="quickBasicFamilyInfo" class="bg-white p-2.5 rounded-xl border border-amber-200 font-semibold text-slate-800 leading-relaxed whitespace-pre-line">—</div>
+            </div>
+          </div>
+
+          <div class="border border-slate-200 bg-slate-50 rounded-2xl p-3.5 space-y-2 text-xs">
+            <div class="font-black text-slate-800">🏠 住所（入居前）・性別・入居日</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div class="bg-white p-2.5 rounded-xl border border-slate-200 sm:col-span-2"><span class="text-[10px] font-bold text-slate-400 block">住所</span><span id="quickBasicAddress" class="font-bold text-slate-800">—</span></div>
+              <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] font-bold text-slate-400 block">性別・入居日</span><span id="quickBasicGenderAdmission" class="font-bold text-slate-800">—</span></div>
+            </div>
+          </div>
+
+          <button id="quickOpenBasicEditBtn" type="button" class="w-full py-2.5 px-3 bg-teal-700 hover:bg-teal-800 text-white rounded-xl font-bold text-xs sm:text-sm shadow-sm hidden">🪪 基本情報を編集</button>
         </div>
 
         <!-- ==================== セクションA：食事内容・お薬・既往歴・ご家族 ==================== -->
@@ -2419,6 +2471,8 @@
     let currentEditingRoomNo = null;
 
     function switchQuickModalTab(mode) {
+      const btn0 = document.getElementById('quickTabBtn0');
+      const secBasic = document.getElementById('quickSectionBasic');
       const btn1 = document.getElementById('quickTabBtn1');
       const btn2 = document.getElementById('quickTabBtn2');
       const secSummary = document.getElementById('quickSectionSummary');
@@ -2427,6 +2481,8 @@
       const activeClass = 'px-3.5 py-2 rounded-t-xl bg-white text-emerald-800 border-t border-x border-slate-200 shadow-2xs';
       const inactiveClass = 'px-3.5 py-2 rounded-t-xl text-slate-600 hover:text-slate-900';
 
+      if (btn0) btn0.className = mode === 'basic' ? activeClass : inactiveClass;
+      if (secBasic) secBasic.classList.toggle('hidden', mode !== 'basic');
       if (btn1) btn1.className = mode === 'summary' ? activeClass : inactiveClass;
       if (btn2) btn2.className = mode === 'assessment' ? activeClass : inactiveClass;
 
@@ -2678,6 +2734,23 @@
       if (bathEl) bathEl.textContent = person.bathDressing || '個浴（自立） ／ 更衣・整容：自立';
       if (mentalEl) mentalEl.textContent = person.mentalSensory || '意思疎通・理解力：可能';
 
+      // ─── 0. 基本情報（名簿の詳細JSONと利用者マスタから） ───
+      const sv = (person.roomNo && serverByRoom[person.roomNo]) || { detail: {}, meta: {} };
+      const bd = sv.detail || {};
+      const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v || '—'; };
+      setText('quickBasicCareLevel', sv.careLevel);
+      setText('quickBasicCarePeriod', (bd.careFrom || bd.careTo) ? `${bd.careFrom || ''} 〜 ${bd.careTo || ''}` : '');
+      setText('quickBasicAdlInd', bd.adlIndependence);
+      setText('quickBasicDementiaInd', bd.dementiaIndependence);
+      setText('quickBasicHospital', bd.hospital);
+      setText('quickBasicDoctor', bd.doctor);
+      setText('quickBasicHospitalTel', bd.hospitalTel);
+      setText('quickBasicFamilyInfo', (bd.familyInfo || []).join('\n'));
+      setText('quickBasicAddress', bd.address);
+      setText('quickBasicGenderAdmission', [sv.gender, sv.meta && sv.meta.admissionDate ? `入居 ${sv.meta.admissionDate}` : ''].filter(Boolean).join(' ／ '));
+      const basicEditBtn = document.getElementById('quickOpenBasicEditBtn');
+      if (basicEditBtn) basicEditBtn.classList.toggle('hidden', !(person.roomNo && window.parent !== window && window.parent.openBasicInfoByRoom));
+
       switchQuickModalTab('summary');
       document.getElementById('quickViewModal').classList.remove('hidden');
     }
@@ -2713,6 +2786,10 @@
     }
 
     document.getElementById('quickCloseBtn')?.addEventListener('click', closeQuickView);
+    // 基本情報の編集は親画面（利用者情報管理システム）の編集画面で行う
+    document.getElementById('quickOpenBasicEditBtn')?.addEventListener('click', () => {
+      if (quickActiveRoomNo && window.parent.openBasicInfoByRoom) window.parent.openBasicInfoByRoom(String(quickActiveRoomNo));
+    });
     document.getElementById('quickCancelBtn')?.addEventListener('click', closeQuickView);
 
     // 「📝 食事・お薬・既往歴・アセスメントを編集」ボタンを押したときに編集モーダルを開く
@@ -3572,7 +3649,7 @@
         if (!key || key.indexOf(DISCHARGED_MARK) !== -1) return;
         const meta = String(r.notes || '').indexOf('__META__') === 0 ? parseJsonSafe(r.notes.slice(8), {}) : {};
         if (meta.isDischarged) return;
-        serverByRoom[key] = { room: key, name: r.name, height: r.height, meta, detail: parseJsonSafe(r.detail || '{}', {}) };
+        serverByRoom[key] = { room: key, name: r.name, height: r.height, gender: r.gender, careLevel: r.careLevel, meta, detail: parseJsonSafe(r.detail || '{}', {}) };
       });
       const photos = (seat && seat.photos) || {};
       roomMapData = blankRoomMap();
