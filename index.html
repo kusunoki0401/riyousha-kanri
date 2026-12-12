@@ -32,11 +32,18 @@
     }
   </script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap');
     body {
-      font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Zen Maru Gothic', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
+    /* かわいい背景：やさしい色のグラデーション＋小さな花・葉・ハート・星 */
+    body {
+      background-color: #fdf6f0 !important;
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22160%22%20height%3D%22160%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cg%20opacity%3D%22.55%22%3E%3Cg%20transform%3D%22translate%2830%2034%29%22%20fill%3D%22%23fbcfe8%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-8%22%20r%3D%226%22/%3E%3Ccircle%20cx%3D%228%22%20cy%3D%220%22%20r%3D%226%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%228%22%20r%3D%226%22/%3E%3Ccircle%20cx%3D%22-8%22%20cy%3D%220%22%20r%3D%226%22/%3E%3Ccircle%20r%3D%224%22%20fill%3D%22%23fde68a%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28112%2090%29%22%20fill%3D%22%23bae6fd%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-7%22%20r%3D%225%22/%3E%3Ccircle%20cx%3D%227%22%20cy%3D%220%22%20r%3D%225%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%227%22%20r%3D%225%22/%3E%3Ccircle%20cx%3D%22-7%22%20cy%3D%220%22%20r%3D%225%22/%3E%3Ccircle%20r%3D%223.5%22%20fill%3D%22%23fef9c3%22/%3E%3C/g%3E%3Cpath%20d%3D%22M100%2024c10-10%2022-6%2022%206-12%204-22%200-22-6z%22%20fill%3D%22%23bbf7d0%22/%3E%3Cpath%20d%3D%22M26%20112c10-10%2022-6%2022%206-12%204-22%200-22-6z%22%20fill%3D%22%23bbf7d0%22/%3E%3Cpath%20d%3D%22M80%20130l3%206%207%201-5%205%201%207-6-3-6%203%201-7-5-5%207-1z%22%20fill%3D%22%23fef08a%22/%3E%3Cpath%20d%3D%22M70%2060c0-5%207-6%208-1%201-5%208-4%208%201%200%206-8%2010-8%2010s-8-4-8-10z%22%20fill%3D%22%23fecdd3%22/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(160deg, #ecfdf5 0%, #fdf2f8 55%, #eff6ff 100%) !important;
+      background-attachment: fixed !important;
+    }
+    @media print { body { background: white !important; } }
     /* Smooth touch scrolling on iOS */
     .touch-scroll {
       -webkit-overflow-scrolling: touch;
@@ -74,7 +81,7 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen pb-16 flex flex-col">
 
-  <header class="bg-emerald-800 text-white shadow-md sticky top-0 z-30 no-print">
+  <header class="bg-gradient-to-r from-emerald-700 via-teal-600 to-sky-600 text-white shadow-md sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/10 flex items-center justify-center shadow-inner">
@@ -82,10 +89,10 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight flex items-center gap-2">
-            利用者情報管理システム
+            🌸 利用者情報管理システム
             <span class="text-[10px] sm:text-xs font-normal bg-emerald-700/80 px-2 py-0.5 rounded-full border border-emerald-600">利用者情報・座席表・居室・体重</span>
           </h1>
-          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.12-6</span></p>
+          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.12-7</span></p>
         </div>
       </div>
 
