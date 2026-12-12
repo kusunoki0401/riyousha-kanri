@@ -85,7 +85,7 @@
             利用者情報管理システム
             <span class="text-[10px] sm:text-xs font-normal bg-emerald-700/80 px-2 py-0.5 rounded-full border border-emerald-600">利用者情報・座席表・居室・体重</span>
           </h1>
-          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.12-3</span></p>
+          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.12-4</span></p>
         </div>
       </div>
 
@@ -998,7 +998,6 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <label class="block"><span class="text-xs font-medium text-slate-600">ふりがな</span><input id="biKana" class="mt-1 w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></label>
                 <label class="block"><span class="text-xs font-medium text-slate-600">生年月日</span><input type="date" id="biBirth" class="mt-1 w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></label>
-                <label class="block sm:col-span-2"><span class="text-xs font-medium text-slate-600">住所（入居前）</span><input id="biAddress" class="mt-1 w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></label>
               </div>
             </fieldset>
             <fieldset class="rounded-xl border border-slate-200 bg-white p-3 space-y-2.5">
@@ -3822,7 +3821,7 @@
     }
 
     let basicInfoTarget = null;
-    const BI_FIELDS = { biKana: "kana", biCareFrom: "careFrom", biCareTo: "careTo", biAddress: "address", biHospital: "hospital", biDoctor: "doctor", biHospitalTel: "hospitalTel", biFamily: "family", biAdlInd: "adlIndependence", biDementiaInd: "dementiaIndependence" };
+    const BI_FIELDS = { biKana: "kana", biCareFrom: "careFrom", biCareTo: "careTo", biHospital: "hospital", biDoctor: "doctor", biHospitalTel: "hospitalTel", biFamily: "family", biAdlInd: "adlIndependence", biDementiaInd: "dementiaIndependence" };
 
     function openBasicInfoModal(res) {
       basicInfoTarget = res;
