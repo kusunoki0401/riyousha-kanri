@@ -85,7 +85,7 @@
             利用者情報管理システム
             <span class="text-[10px] sm:text-xs font-normal bg-emerald-700/80 px-2 py-0.5 rounded-full border border-emerald-600">利用者情報・座席表・居室・体重</span>
           </h1>
-          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.12-4</span></p>
+          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.12-5</span></p>
         </div>
       </div>
 
@@ -913,6 +913,7 @@
             <div class="flex flex-wrap items-baseline justify-center sm:justify-start gap-2">
               <h2 id="bcName" class="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight"></h2>
               <span id="bcHeight" class="text-xs font-bold text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200"></span>
+              <span id="bcAdmission" class="text-xs font-bold text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200"></span>
             </div>
             <p id="bcBirth" class="text-xs font-bold text-slate-600"></p>
             <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 pt-1">
@@ -961,11 +962,9 @@
           <div id="bcHistory" class="bg-white p-2.5 rounded-xl border border-rose-200 font-medium text-slate-800 leading-relaxed whitespace-pre-line"></div>
         </div>
 
-        <div class="border border-slate-200 bg-slate-50 rounded-2xl p-3.5 space-y-2">
-          <div class="font-black text-slate-800">🏠 住所・入居</div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] font-bold text-slate-400 block">入居日</span><span id="bcAdmission" class="font-bold text-slate-800"></span></div>
-          </div>
+        <div class="border border-amber-200 bg-amber-50/30 rounded-2xl p-3.5 space-y-2">
+          <div class="font-black text-amber-950">💊 お薬・服薬（いわき調剤 報告書より）</div>
+          <div id="bcMedication" class="bg-white p-2.5 rounded-xl border border-amber-200 text-xs font-medium text-slate-800 leading-relaxed whitespace-pre-line">未登録</div>
         </div>
       </div>
 
@@ -3789,7 +3788,8 @@
       set("bcMealSide", d.side || "常食");
       set("bcMealSoup", `${!d.soupThick || d.soupThick === "なし" ? "トロミなし" : d.soupThick} (${d.soupGram || "100g"})`);
       set("bcMealRestriction", d.mealRestriction || "制限なし");
-      set("bcAdmission", res.admissionDate);
+      set("bcAdmission", res.admissionDate ? "入居 " + res.admissionDate : "");
+      set("bcMedication", d.medication || "未登録");
       const img = document.getElementById("bcPhoto");
       const showPhoto = src => {
         if (basicCardTarget !== res) return;

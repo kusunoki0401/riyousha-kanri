@@ -1154,7 +1154,8 @@
           <div class="border border-teal-200 bg-teal-50/40 rounded-2xl p-3.5 space-y-2.5 text-xs">
             <div class="font-black text-teal-950 flex flex-wrap items-center justify-between gap-2">
               <span>📄 介護認定・自立度</span>
-              <span id="quickBasicCareLevel" class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300 text-[11px] font-black">—</span>
+              <span class="flex items-center gap-1.5"><span id="quickBasicAdmission" class="text-[11px] font-bold text-slate-600"></span>
+                <span id="quickBasicCareLevel" class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300 text-[11px] font-black">—</span></span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
               <div class="bg-white p-2 rounded-xl border border-teal-200/80">
@@ -1197,11 +1198,9 @@
             </div>
           </div>
 
-          <div class="border border-slate-200 bg-slate-50 rounded-2xl p-3.5 space-y-2 text-xs">
-            <div class="font-black text-slate-800">🏠 住所（入居前）・性別・入居日</div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] font-bold text-slate-400 block">性別・入居日</span><span id="quickBasicGenderAdmission" class="font-bold text-slate-800">—</span></div>
-            </div>
+          <div class="border border-amber-200 bg-amber-50/30 rounded-2xl p-3.5 space-y-2 text-xs">
+            <div class="font-black text-amber-950">💊 お薬・服薬（いわき調剤 報告書より）</div>
+            <div id="quickBasicMedication" class="bg-white p-2.5 rounded-xl border border-amber-200 font-medium text-slate-800 leading-relaxed whitespace-pre-line">未登録</div>
           </div>
 
           <button id="quickOpenBasicEditBtn" type="button" class="w-full py-2.5 px-3 bg-teal-700 hover:bg-teal-800 text-white rounded-xl font-bold text-xs sm:text-sm shadow-sm hidden">🪪 基本情報を編集</button>
@@ -2779,7 +2778,8 @@
       setText('quickBasicMealSide', person.side);
       setText('quickBasicMealSoup', `${person.soupThick === 'なし' ? 'トロミなし' : person.soupThick}${person.soupGram ? ` (${person.soupGram})` : ''}`);
       setText('quickBasicMealRestriction', person.mealRestriction || '制限なし');
-      setText('quickBasicGenderAdmission', [sv.gender, sv.meta && sv.meta.admissionDate ? `入居 ${sv.meta.admissionDate}` : ''].filter(Boolean).join(' ／ '));
+      setText('quickBasicAdmission', sv.meta && sv.meta.admissionDate ? `入居 ${sv.meta.admissionDate}` : '');
+      setText('quickBasicMedication', bd.medication || '未登録');
       const basicEditBtn = document.getElementById('quickOpenBasicEditBtn');
       if (basicEditBtn) basicEditBtn.classList.toggle('hidden', !(person.roomNo && window.parent !== window && window.parent.openBasicInfoByRoom));
 
