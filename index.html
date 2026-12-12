@@ -92,7 +92,7 @@
             🌸 利用者情報管理システム
             <span class="text-[10px] sm:text-xs font-normal bg-emerald-700/80 px-2 py-0.5 rounded-full border border-emerald-600">利用者情報・座席表・居室・体重</span>
           </h1>
-          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.12-7</span></p>
+          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.12-8</span></p>
         </div>
       </div>
 
@@ -254,7 +254,7 @@
       </section>
       <section class="bg-white rounded-2xl shadow-sm border border-amber-200 p-3 sm:p-5 space-y-2">
         <div class="font-black text-amber-950">💊 処方薬（薬の説明つき・いわき調剤 報告書より）</div>
-        <div id="visitMedication" class="text-xs sm:text-sm font-medium text-slate-800 leading-relaxed whitespace-pre-line"></div>
+        <div id="visitMedication" class="text-xs sm:text-sm font-medium text-slate-800 leading-relaxed"></div>
       </section>
     </div>
 
@@ -994,7 +994,7 @@
 
         <div class="border border-amber-200 bg-amber-50/30 rounded-2xl p-3.5 space-y-2">
           <div class="font-black text-amber-950">💊 お薬・服薬（いわき調剤 報告書より）</div>
-          <div id="bcMedication" class="bg-white p-2.5 rounded-xl border border-amber-200 text-xs font-medium text-slate-800 leading-relaxed whitespace-pre-line">未登録</div>
+          <div id="bcMedication" class="text-xs font-medium text-slate-800 leading-relaxed">未登録</div>
         </div>
       </div>
 
@@ -3733,7 +3733,7 @@
       if (!r) return;
       const d = residentDetail(r);
       document.getElementById("visitHeader").textContent = [d.hospital, d.doctor].filter(Boolean).join(" ／ ").replace(/\n/g, "・");
-      document.getElementById("visitMedication").textContent = d.medication || "未登録（いわき調剤の報告書がまだ取り込まれていません）";
+      document.getElementById("visitMedication").innerHTML = d.medication ? medicationHtml(d.medication) : '<div class="text-slate-400">未登録（いわき調剤の報告書がまだ取り込まれていません）</div>';
       const box = document.getElementById("visitFiles");
       box.innerHTML = '<span class="text-slate-400">往診ファイルを検索中...</span>';
       const files = await fetchMedicalRecordsFromDrive();
@@ -3750,6 +3750,27 @@
         const url = f.previewUrl || `https://drive.google.com/file/d/${f.id}/preview`;
         const upd = f.updatedTime ? formatReiwaDate(f.updatedTime.substring(0, 10)) : "";
         return `<div class="flex items-center justify-between gap-2 py-2 border-b border-slate-100 last:border-b-0"><div class="min-w-0"><div class="font-bold text-slate-800 truncate">${f.folderName ? escHtml(f.folderName) + " / " : ""}${escHtml(f.name)}</div><div class="text-[10px] text-slate-400">最終更新: ${escHtml(upd)}</div></div><a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold shrink-0">開く</a></div>`;
+      }).join("");
+    }
+
+    // 処方薬テキスト(薬局報告書の形式)を、薬ごとのカードに整えて表示するHTMLにする
+    function medicationHtml(text) {
+      const t = String(text || "").trim();
+      if (!t) return '<div class="text-slate-400">未登録</div>';
+      return t.split("\n").map(raw => {
+        const l = raw.trim();
+        if (!l) return "";
+        if (l.charAt(0) === "・" && l.indexOf("＝") > 0) {
+          const [head, ...ex] = l.slice(1).split("＝");
+          const i = head.indexOf("／");
+          const name = i < 0 ? head : head.slice(0, i), use = i < 0 ? "" : head.slice(i + 1);
+          return `<div class="bg-white border border-amber-200 rounded-xl p-2.5 mb-2"><div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-black text-slate-900">${escHtml(name.trim())}</span>${use ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">${escHtml(use.trim())}</span>` : ""}</div><div class="text-slate-600 text-xs mt-1">💡 ${escHtml(ex.join("＝").trim())}</div></div>`;
+        }
+        if (l.indexOf("傷病名") === 0) return `<div class="mb-2 text-xs"><span class="font-bold text-rose-800">🩺 ${escHtml(l)}</span></div>`;
+        if (l.indexOf("経過") === 0) return `<div class="mb-2 p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-slate-800">📝 ${escHtml(l)}</div>`;
+        if (l.charAt(0) === "【" && l.indexOf("報告書") > 0) return `<div class="text-[11px] font-bold text-slate-500 mb-1.5">${escHtml(l)}</div>`;
+        if (l.charAt(0) === "※") return `<div class="text-[10px] text-slate-400 mb-1">${escHtml(l)}</div>`;
+        return `<div class="text-xs text-slate-700 mb-1">${escHtml(l)}</div>`;
       }).join("");
     }
 
@@ -3850,7 +3871,7 @@
       set("bcMealSoup", `${!d.soupThick || d.soupThick === "なし" ? "トロミなし" : d.soupThick} (${d.soupGram || "100g"})`);
       set("bcMealRestriction", d.mealRestriction || "制限なし");
       set("bcAdmission", res.admissionDate ? "入居 " + res.admissionDate : "");
-      set("bcMedication", d.medication || "未登録");
+      document.getElementById("bcMedication").innerHTML = medicationHtml(d.medication);
       const img = document.getElementById("bcPhoto");
       const showPhoto = src => {
         if (basicCardTarget !== res) return;
