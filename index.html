@@ -85,7 +85,7 @@
             利用者情報管理システム
             <span class="text-[10px] sm:text-xs font-normal bg-emerald-700/80 px-2 py-0.5 rounded-full border border-emerald-600">利用者情報・座席表・居室・体重</span>
           </h1>
-          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.12-5</span></p>
+          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.12-6</span></p>
         </div>
       </div>
 
@@ -175,6 +175,9 @@
       <button type="button" id="navTabWeight" class="nav-module-btn px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition bg-white text-slate-600 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 active:scale-95">
         <i data-lucide="scale" class="w-4 h-4"></i><span>体重管理</span>
       </button>
+      <button type="button" id="navTabVisit" class="nav-module-btn px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition bg-white text-slate-600 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 active:scale-95">
+        <i data-lucide="stethoscope" class="w-4 h-4"></i><span>訪問診療報告書</span>
+      </button>
       <button type="button" id="navTabSeats" class="nav-module-btn px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition bg-white text-slate-600 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 active:scale-95">
         <i data-lucide="armchair" class="w-4 h-4"></i><span>座席表</span>
       </button>
@@ -225,6 +228,26 @@
           <tbody id="residentsInfoBody" class="divide-y divide-slate-100"></tbody>
         </table>
         <p id="residentsInfoEmpty" class="hidden py-10 text-center text-slate-400 text-sm">表示できる利用者がいません</p>
+      </section>
+    </div>
+
+    <!-- 訪問診療報告書（往診結果ファイル・処方薬と薬の説明） -->
+    <div id="visitReportView" class="hidden space-y-4">
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+          <label class="text-xs font-bold text-slate-600 shrink-0">利用者</label>
+          <select id="visitResidentSelect" class="border border-slate-300 rounded-lg p-2 text-sm font-bold text-slate-800 w-full sm:w-80"></select>
+          <button type="button" id="visitRefreshBtn" class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold">往診ファイルを最新に更新</button>
+        </div>
+        <div id="visitHeader" class="text-xs text-slate-500"></div>
+      </section>
+      <section class="bg-white rounded-2xl shadow-sm border border-sky-200 p-3 sm:p-5 space-y-2">
+        <div class="font-black text-sky-950">🩺 往診の内容（往診結果・医師指示書ファイル）</div>
+        <div id="visitFiles" class="text-xs"></div>
+      </section>
+      <section class="bg-white rounded-2xl shadow-sm border border-amber-200 p-3 sm:p-5 space-y-2">
+        <div class="font-black text-amber-950">💊 処方薬（薬の説明つき・いわき調剤 報告書より）</div>
+        <div id="visitMedication" class="text-xs sm:text-sm font-medium text-slate-800 leading-relaxed whitespace-pre-line"></div>
       </section>
     </div>
 
@@ -3692,6 +3715,37 @@
       return [rel, name, tel].filter(Boolean).join("　");
     }
 
+    // ── 訪問診療報告書タブ：選んだ利用者の往診結果ファイルと処方薬(説明)を並べて見る ──
+    let visitSelectedRoom = "";
+    async function renderVisitReport() {
+      const sel = document.getElementById("visitResidentSelect");
+      const list = residentsList.filter(r => !r.isDischarged).sort((a, b) => String(a.room).localeCompare(String(b.room), "ja", { numeric: true }));
+      if (!list.some(r => r.room === visitSelectedRoom)) visitSelectedRoom = list[0] ? list[0].room : "";
+      sel.innerHTML = list.map(r => `<option value="${escHtml(r.room)}"${r.room === visitSelectedRoom ? " selected" : ""}>${escHtml(r.room)} ${escHtml(r.name)}</option>`).join("");
+      const r = list.find(x => x.room === visitSelectedRoom);
+      if (!r) return;
+      const d = residentDetail(r);
+      document.getElementById("visitHeader").textContent = [d.hospital, d.doctor].filter(Boolean).join(" ／ ").replace(/\n/g, "・");
+      document.getElementById("visitMedication").textContent = d.medication || "未登録（いわき調剤の報告書がまだ取り込まれていません）";
+      const box = document.getElementById("visitFiles");
+      box.innerHTML = '<span class="text-slate-400">往診ファイルを検索中...</span>';
+      const files = await fetchMedicalRecordsFromDrive();
+      if (visitSelectedRoom !== r.room) return; // 検索中に別の人へ切り替えた
+      const room = String(r.room || "").trim(), full = String(r.name || "").replace(/[\s　様]/g, "");
+      const given = full.length >= 3 ? full.substring(2) : "";
+      const hit = (files || []).filter(f => {
+        const t = String(f.name || "") + String(f.folderName || "");
+        return (room && t.includes(room)) || (full && t.includes(full)) || (given.length >= 2 && t.includes(given));
+      });
+      if (!files || files.length === 0) { box.innerHTML = '<span class="text-slate-500">往診ファイルを取得できませんでした。「往診ファイルを最新に更新」を押してください。</span>'; return; }
+      if (hit.length === 0) { box.innerHTML = '<span class="text-slate-500">この方の往診ファイルは見つかりませんでした。</span>'; return; }
+      box.innerHTML = hit.map(f => {
+        const url = f.previewUrl || `https://drive.google.com/file/d/${f.id}/preview`;
+        const upd = f.updatedTime ? formatReiwaDate(f.updatedTime.substring(0, 10)) : "";
+        return `<div class="flex items-center justify-between gap-2 py-2 border-b border-slate-100 last:border-b-0"><div class="min-w-0"><div class="font-bold text-slate-800 truncate">${f.folderName ? escHtml(f.folderName) + " / " : ""}${escHtml(f.name)}</div><div class="text-[10px] text-slate-400">最終更新: ${escHtml(upd)}</div></div><a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold shrink-0">開く</a></div>`;
+      }).join("");
+    }
+
     function escHtml(v) {
       return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
@@ -4286,9 +4340,10 @@
         residents: document.getElementById("residentsInfoView"),
         seatframe: document.getElementById("seatFrameView"),
         weight: document.getElementById("weightManagementView"),
+        visit: document.getElementById("visitReportView"),
         discharged: document.getElementById("dischargedManagementView")
       };
-      const tabs = { residents: "navTabResidents", seats: "navTabSeats", weight: "navTabWeight", discharged: "navTabResidents" };
+      const tabs = { residents: "navTabResidents", seats: "navTabSeats", weight: "navTabWeight", visit: "navTabVisit", discharged: "navTabResidents" };
 
       function switchModuleTab(target) {
         Object.values(views).forEach(v => v.classList.add("hidden"));
@@ -4301,6 +4356,7 @@
           views[target].classList.remove("hidden");
           if (target === "discharged") renderDischargedTable();
           if (target === "weight") renderMainTable();
+          if (target === "visit") renderVisitReport();
           if (target === "residents") renderResidentsInfo();
         }
         try { localStorage.setItem("riyousha_last_tab", target === "discharged" ? "residents" : target); } catch (e) {}
@@ -4332,6 +4388,9 @@
 
       document.getElementById("navTabResidents").addEventListener("click", () => switchModuleTab("residents"));
       document.getElementById("navTabSeats").addEventListener("click", () => switchModuleTab("seats"));
+      document.getElementById("navTabVisit").addEventListener("click", () => switchModuleTab("visit"));
+      document.getElementById("visitResidentSelect").addEventListener("change", e => { visitSelectedRoom = e.target.value; renderVisitReport(); });
+      document.getElementById("visitRefreshBtn").addEventListener("click", async () => { await fetchMedicalRecordsFromDrive(true); renderVisitReport(); showToast("往診ファイルを更新しました"); });
       document.getElementById("navTabWeight").addEventListener("click", () => switchModuleTab("weight"));
       document.getElementById("navTabDischarged").addEventListener("click", () => switchModuleTab("discharged"));
       document.getElementById("backToResidentsBtn").addEventListener("click", () => switchModuleTab("residents"));
