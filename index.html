@@ -92,7 +92,7 @@
             🌸 利用者情報管理システム
             <span class="text-[10px] sm:text-xs font-normal bg-emerald-700/80 px-2 py-0.5 rounded-full border border-emerald-600">利用者情報・座席表・居室・体重</span>
           </h1>
-          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.12-8</span></p>
+          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.12-9</span></p>
         </div>
       </div>
 
@@ -2576,13 +2576,14 @@
           const folderN = String(f.folderName || "");
 
           // 1. 居室番号による一致（例: "301"）
-          const matchRoom = roomStr && (fn.includes(roomStr) || folderN.includes(roomStr));
+          const roomRe = roomStr ? new RegExp("(?<!\\d)" + roomStr.replace(/[^0-9A-Za-z]/g, "") + "(?!\\d)") : null;
+          const matchRoom = roomRe && (roomRe.test(fn) || roomRe.test(folderN));
 
           // 2. フルネームによる一致（例: "山田花子"）
           const matchFullName = rawName && (fn.includes(rawName) || folderN.includes(rawName));
 
           // 3. 下のお名前による一致（例: "花子"、同姓の別人を防ぐため苗字単体では一致させない）
-          const matchGiven = givenName && givenName.length >= 2 && (fn.includes(givenName) || folderN.includes(givenName));
+          const matchGiven = false; // 下の名前だけの一致は別人を拾うため廃止
 
           return matchRoom || matchFullName || matchGiven;
         });
@@ -3739,10 +3740,11 @@
       const files = await fetchMedicalRecordsFromDrive();
       if (visitSelectedRoom !== r.room) return; // 検索中に別の人へ切り替えた
       const room = String(r.room || "").trim(), full = String(r.name || "").replace(/[\s　様]/g, "");
-      const given = full.length >= 3 ? full.substring(2) : "";
+      // 居室番号は前後が数字でないときだけ一致(日付の「2026」を202号室と誤認しない)。氏名はフルネームのみ
+      const roomRe = room ? new RegExp("(?<!\\d)" + room.replace(/[^0-9A-Za-z]/g, "") + "(?!\\d)") : null;
       const hit = (files || []).filter(f => {
         const t = String(f.name || "") + String(f.folderName || "");
-        return (room && t.includes(room)) || (full && t.includes(full)) || (given.length >= 2 && t.includes(given));
+        return (full && t.replace(/[\s　]/g, "").includes(full)) || (roomRe && roomRe.test(t));
       });
       if (!files || files.length === 0) { box.innerHTML = '<span class="text-slate-500">往診ファイルを取得できませんでした。「往診ファイルを最新に更新」を押してください。</span>'; return; }
       if (hit.length === 0) { box.innerHTML = '<span class="text-slate-500">この方の往診ファイルは見つかりませんでした。</span>'; return; }
