@@ -85,7 +85,7 @@
             利用者情報管理システム
             <span class="text-[10px] sm:text-xs font-normal bg-emerald-700/80 px-2 py-0.5 rounded-full border border-emerald-600">利用者情報・座席表・居室・体重</span>
           </h1>
-          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.09-5</span></p>
+          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.12-1</span></p>
         </div>
       </div>
 
@@ -3676,6 +3676,26 @@
     /* ==========================================================================
        利用者情報タブ（名簿・基本情報）
        ========================================================================== */
+    // キーパーソン「続柄　名前　電話番号」。詳細JSONの familyInfo（①キーパーソン 続柄 … / 名前 携 番号）から作る。無ければ family から
+    function keyPersonText(d) {
+      const fi = (d && d.familyInfo) || [];
+      let rel = "", name = "", tel = "";
+      if (/^①?\s*キーパーソン/.test(String(fi[0] || ""))) {
+        const line0 = String(fi[0]);
+        rel = (line0.replace(/^①?\s*キーパーソン\s*/, "").split(/[\s　]+/)[0]) || "";
+        const line1 = String(fi[1] || "");
+        const m = line1.match(/^(.*?)(?:[\s　]*携[\s　]*(.*))?$/);
+        name = ((m && m[1]) || "").replace(/[（(].*?[）)]/g, "").replace(/様$/, "").trim();
+        const phone = /0\d{1,4}-\d{1,4}-\d{3,4}|0\d{9,10}/;
+        tel = ((m && m[2] && m[2].match(phone)) || line0.match(phone) || [""])[0];
+      } else {
+        const f = String((d && d.family) || "").split("/")[0];
+        const m = f.match(/^(.*?)\s*様(?:[（(](.*?)[）)])?/);
+        if (m) { name = m[1].trim(); rel = m[2] || ""; }
+      }
+      return [rel, name, tel].filter(Boolean).join("　");
+    }
+
     function escHtml(v) {
       return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
@@ -3716,7 +3736,7 @@
       body.innerHTML = list.map(r => {
         const d = residentDetail(r);
         const age = ageOf(r.birthDate);
-        const keyPerson = (d.familyInfo || [])[0] ? String(d.familyInfo[0]).replace(/^①?キーパーソン\s*/, "") + ((d.familyInfo || [])[1] ? " " + d.familyInfo[1] : "") : (d.family || "");
+        const keyPerson = keyPersonText(d);
         const careTo = d.careTo ? `<div class="text-[10px] text-slate-500">〜${escHtml(d.careTo)}</div>` : "";
         return `<tr class="hover:bg-emerald-50/40">
           <td class="py-2.5 px-3 font-bold text-slate-800">${escHtml(r.room)}</td>
@@ -3768,7 +3788,7 @@
       set("bcHospital", d.hospital);
       set("bcDoctor", d.doctor);
       set("bcHospitalTel", d.hospitalTel);
-      set("bcFamilyInfo", (d.familyInfo || []).join("\n"));
+      set("bcFamilyInfo", (keyPersonText(d) ? "🔑 キーパーソン：" + keyPersonText(d) + "\n" : "") + (d.familyInfo || []).join("\n"));
       set("bcHistory", d.medicalHistory);
       set("bcMealStaple", `${d.staple || "常食"} (${d.stapleGram || "150g"})`);
       set("bcMealSide", d.side || "常食");

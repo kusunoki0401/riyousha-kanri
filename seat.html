@@ -2524,6 +2524,26 @@
     }
     window.switchEditModalTab = switchEditModalTab;
 
+    // キーパーソン「続柄　名前　電話番号」。詳細JSONの familyInfo（①キーパーソン 続柄 … / 名前 携 番号）から作る。無ければ family から
+    function keyPersonText(d) {
+      const fi = (d && d.familyInfo) || [];
+      let rel = "", name = "", tel = "";
+      if (/^①?\s*キーパーソン/.test(String(fi[0] || ""))) {
+        const line0 = String(fi[0]);
+        rel = (line0.replace(/^①?\s*キーパーソン\s*/, "").split(/[\s　]+/)[0]) || "";
+        const line1 = String(fi[1] || "");
+        const m = line1.match(/^(.*?)(?:[\s　]*携[\s　]*(.*))?$/);
+        name = ((m && m[1]) || "").replace(/[（(].*?[）)]/g, "").replace(/様$/, "").trim();
+        const phone = /0\d{1,4}-\d{1,4}-\d{3,4}|0\d{9,10}/;
+        tel = ((m && m[2] && m[2].match(phone)) || line0.match(phone) || [""])[0];
+      } else {
+        const f = String((d && d.family) || "").split("/")[0];
+        const m = f.match(/^(.*?)\s*様(?:[（(](.*?)[）)])?/);
+        if (m) { name = m[1].trim(); rel = m[2] || ""; }
+      }
+      return [rel, name, tel].filter(Boolean).join("　");
+    }
+
     function renderPersonCardModal(person) {
       if (!person || !person.name) return;
 
@@ -2755,7 +2775,7 @@
       setText('quickBasicHospital', bd.hospital);
       setText('quickBasicDoctor', bd.doctor);
       setText('quickBasicHospitalTel', bd.hospitalTel);
-      setText('quickBasicFamilyInfo', (bd.familyInfo || []).join('\n'));
+      setText('quickBasicFamilyInfo', (keyPersonText(bd) ? '🔑 キーパーソン：' + keyPersonText(bd) + '\n' : '') + (bd.familyInfo || []).join('\n'));
       setText('quickBasicAddress', bd.address);
       setText('quickBasicMealStaple', `${person.staple}${person.stapleGram ? ` (${person.stapleGram})` : ''}`);
       setText('quickBasicMealSide', person.side);
