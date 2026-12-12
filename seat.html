@@ -1200,7 +1200,6 @@
           <div class="border border-slate-200 bg-slate-50 rounded-2xl p-3.5 space-y-2 text-xs">
             <div class="font-black text-slate-800">🏠 住所（入居前）・性別・入居日</div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div class="bg-white p-2.5 rounded-xl border border-slate-200 sm:col-span-2"><span class="text-[10px] font-bold text-slate-400 block">住所</span><span id="quickBasicAddress" class="font-bold text-slate-800">—</span></div>
               <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] font-bold text-slate-400 block">性別・入居日</span><span id="quickBasicGenderAdmission" class="font-bold text-slate-800">—</span></div>
             </div>
           </div>
@@ -2776,7 +2775,6 @@
       setText('quickBasicDoctor', bd.doctor);
       setText('quickBasicHospitalTel', bd.hospitalTel);
       setText('quickBasicFamilyInfo', (keyPersonText(bd) ? '🔑 キーパーソン：' + keyPersonText(bd) + '\n' : '') + (bd.familyInfo || []).join('\n'));
-      setText('quickBasicAddress', bd.address);
       setText('quickBasicMealStaple', `${person.staple}${person.stapleGram ? ` (${person.stapleGram})` : ''}`);
       setText('quickBasicMealSide', person.side);
       setText('quickBasicMealSoup', `${person.soupThick === 'なし' ? 'トロミなし' : person.soupThick}${person.soupGram ? ` (${person.soupGram})` : ''}`);

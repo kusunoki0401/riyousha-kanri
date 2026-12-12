@@ -85,7 +85,7 @@
             利用者情報管理システム
             <span class="text-[10px] sm:text-xs font-normal bg-emerald-700/80 px-2 py-0.5 rounded-full border border-emerald-600">利用者情報・座席表・居室・体重</span>
           </h1>
-          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.12-2</span></p>
+          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.12-3</span></p>
         </div>
       </div>
 
@@ -964,7 +964,6 @@
         <div class="border border-slate-200 bg-slate-50 rounded-2xl p-3.5 space-y-2">
           <div class="font-black text-slate-800">🏠 住所・入居</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <div class="bg-white p-2.5 rounded-xl border border-slate-200 sm:col-span-2"><span class="text-[10px] font-bold text-slate-400 block">住所（入居前）</span><span id="bcAddress" class="font-bold text-slate-800"></span></div>
             <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] font-bold text-slate-400 block">入居日</span><span id="bcAdmission" class="font-bold text-slate-800"></span></div>
           </div>
         </div>
@@ -3791,7 +3790,6 @@
       set("bcMealSide", d.side || "常食");
       set("bcMealSoup", `${!d.soupThick || d.soupThick === "なし" ? "トロミなし" : d.soupThick} (${d.soupGram || "100g"})`);
       set("bcMealRestriction", d.mealRestriction || "制限なし");
-      set("bcAddress", d.address);
       set("bcAdmission", res.admissionDate);
       const img = document.getElementById("bcPhoto");
       const showPhoto = src => {
