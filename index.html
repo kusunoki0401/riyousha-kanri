@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>利用者情報管理システム</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -77,6 +77,14 @@
       body { background: white !important; color: black !important; }
       .print-shadow-none { box-shadow: none !important; }
     }
+    /* 利用者情報の表は見出しや氏名を1文字ずつ折り返さず、横にスクロールする */
+    #residentsInfoView th, #residentsInfoView td { white-space: nowrap; }
+    /* スマホ横向き: 上の帯を固定せず小さくし、座席表を画面いっぱいにする */
+    @media screen and (max-height: 500px) and (orientation: landscape) {
+      header { position: static !important; }
+      header > div { padding-top: 4px !important; padding-bottom: 4px !important; }
+      #seatFrame { height: 100vh !important; height: 100dvh !important; min-height: 0 !important; }
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen pb-16 flex flex-col">
@@ -92,7 +100,7 @@
             🌸 利用者情報管理システム
             <span class="text-[10px] sm:text-xs font-normal bg-emerald-700/80 px-2 py-0.5 rounded-full border border-emerald-600">利用者情報・座席表・居室・体重</span>
           </h1>
-          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.14-3</span></p>
+          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.14-4</span></p>
         </div>
       </div>
 
@@ -4396,7 +4404,7 @@
       function openSeatFrame(mode) {
         const frame = document.getElementById("seatFrame");
         if (!frame.src) {
-          frame.src = "seat.html?embedded=1&mode=" + mode;
+          frame.src = "seat.html?v=2026.12.14-4&embedded=1&mode=" + mode /* 版を上げたらここも変える(古い座席表が残らないように) */;
           seatFrameStale = false;
           return;
         }

@@ -214,12 +214,22 @@
       }
     }
     body.embedded .embed-hide { display: none !important; }
+
+    /* スマホ: 見出し部分を小さくして座席表を広く見せる */
+    @media screen and (max-width: 640px), screen and (max-height: 500px) {
+      #headerAppDesc, #headerAppIcon { display: none !important; }
+      #portraitNotice { padding-top: 2px; padding-bottom: 2px; }
+      header { position: static !important; }
+      header > div { padding: 4px 8px !important; gap: 4px !important; }
+    }
+    /* 画面の幅に合わせた縮小は印刷には使わない */
+    @media print { #printArea, #roomMapSheet { zoom: 1 !important; } }
   </style>
 </head>
 <body class="mode-seats text-slate-800 antialiased min-h-screen flex flex-col">
 
   <!-- スマホ・タブレット縦画面時の横画面推奨案内バー（横向き回転の誘導） -->
-  <div id="portraitNotice" class="portrait-warning no-print bg-amber-500 text-slate-950 px-4 py-2 font-bold text-xs flex items-center justify-between shadow-md z-40">
+  <div id="portraitNotice" class="portrait-warning no-print bg-amber-500 text-slate-950 px-4 py-2 font-bold text-xs items-center justify-between shadow-md z-40">
     <div class="flex items-center gap-2">
       <span class="text-base animate-bounce">📱🔄</span>
       <span>スマホ・タブレット画面を<strong>「横向き」</strong>にすると全体がぴったり綺麗に見やすくなります！</span>
@@ -500,7 +510,7 @@
 
       <!-- 実際の建物案内図を再現したグラフィカルフロアコンテナ -->
       <div class="overflow-x-auto pb-2">
-        <div class="min-w-[960px] bg-slate-50 border border-slate-300 rounded-xl p-5 relative">
+        <div id="roomMapSheet" class="min-w-[960px] bg-slate-50 border border-slate-300 rounded-xl p-5 relative">
           
           <!-- 方位・階数ラベル -->
           <div class="absolute top-3 left-5 flex items-center gap-3">
@@ -3841,6 +3851,14 @@
 
     // 親画面（index.html）に埋め込まれたときは、親のタブで画面を切り替える
     if (new URLSearchParams(location.search).get('embedded') === '1') document.body.classList.add('embedded');
+
+    // 座席表・居室マップ(幅960px)をスマホの画面幅に収める。細部は指で拡大して見る
+    const sheetFit = new ResizeObserver(entries => entries.forEach(e => {
+      const sheet = e.target.querySelector(':scope > #printArea, :scope > #roomMapSheet');
+      const width = e.contentRect.width;
+      if (width) sheet.style.zoom = Math.min(1, width / 960);
+    }));
+    ['printArea', 'roomMapSheet'].forEach(id => sheetFit.observe(document.getElementById(id).parentElement));
 
     // 初期起動
     window.addEventListener('DOMContentLoaded', async () => {
