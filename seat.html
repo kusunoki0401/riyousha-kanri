@@ -361,7 +361,9 @@
               <div id="seat-5" class="seat-slot"></div>
               <div id="seat-6" class="seat-slot"></div>
               <div id="seat-7" class="seat-slot"></div>
-              <div class="col-span-2"></div>
+              <div></div>
+              <!-- 流し台寄りの席(3階のみ) -->
+              <div id="seat-20" class="seat-slot"></div>
             </div>
           </div>
 
@@ -1523,7 +1525,7 @@
   </div>
 
   <script>
-    const TOTAL_SEATS = 20;
+    const TOTAL_SEATS = 21; // 21番(id 20)は3階のみ表示
 
     // 介助区分のスタイル定義
     const CARE_STYLES = {
@@ -1930,7 +1932,7 @@
         btn3.className = 'px-3 py-1 rounded-md text-xs font-bold transition bg-emerald-600 text-white shadow-sm';
         btn2.className = 'px-3 py-1 rounded-md text-xs font-bold transition text-slate-300 hover:text-white';
         badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold border border-blue-300';
-        badge.textContent = '3階ホール (計20席)';
+        badge.textContent = '3階ホール (計21席)';
       }
       titleInput.value = floorData[currentFloor].title;
       renderSeats();
@@ -2391,6 +2393,7 @@
     // 座席のレンダリング
     function renderSeats() {
       const seats = floorData[currentFloor].seats;
+      document.getElementById('seat-20').classList.toggle('invisible', Number(currentFloor) !== 3);
 
       seats.forEach(seat => {
         const slotEl = document.getElementById(`seat-${seat.id}`);
