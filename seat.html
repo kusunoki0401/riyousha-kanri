@@ -352,7 +352,8 @@
               <div class="col-span-2 bg-amber-100 border-2 border-amber-400 rounded flex items-center justify-center font-bold text-[11px] text-amber-900 shadow-xs">
                 テーブル A-2
               </div>
-              <div class="col-span-2"></div>
+              <div></div>
+              <div id="label-seat-20" class="bg-amber-100 border-2 border-amber-400 rounded flex items-center justify-center font-bold text-[11px] text-amber-900 shadow-xs whitespace-nowrap">STカウンター前</div>
             </div>
 
             <!-- 上段・下席 (席4〜7) -->
@@ -2394,6 +2395,7 @@
     function renderSeats() {
       const seats = floorData[currentFloor].seats;
       document.getElementById('seat-20').classList.toggle('invisible', Number(currentFloor) !== 3);
+      document.getElementById('label-seat-20').classList.toggle('invisible', Number(currentFloor) !== 3);
 
       seats.forEach(seat => {
         const slotEl = document.getElementById(`seat-${seat.id}`);
