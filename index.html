@@ -100,7 +100,7 @@
             🌸 利用者情報管理システム
             <span class="text-[10px] sm:text-xs font-normal bg-emerald-700/80 px-2 py-0.5 rounded-full border border-emerald-600">利用者情報・座席表・居室・体重</span>
           </h1>
-          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.18-1</span></p>
+          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.18-2</span></p>
         </div>
       </div>
 
@@ -237,8 +237,7 @@
               <th class="py-3 px-3">要介護度</th>
               <th class="py-3 px-3">入居日</th>
               <th class="py-3 px-3">主治医</th>
-              <th class="py-3 px-3 text-center">開く</th>
-            </tr>
+                          </tr>
           </thead>
           <tbody id="residentsInfoBody" class="divide-y divide-slate-100"></tbody>
         </table>
@@ -3855,18 +3854,13 @@
         const d = residentDetail(r);
         const age = ageOf(r.birthDate);
         const careTo = d.careTo ? `<div class="text-[10px] text-slate-500">〜${escHtml(d.careTo)}</div>` : "";
-        return `<tr class="hover:bg-emerald-50/40">
+        return `<tr data-room="${escHtml(r.room)}" class="hover:bg-emerald-50/40 cursor-pointer">
           <td class="py-2.5 px-3 font-bold text-slate-800">${escHtml(r.room)}</td>
           <td class="py-2.5 px-3"><div class="text-[10px] text-slate-500">${escHtml(d.kana || "")}</div><div class="font-bold text-slate-900">${escHtml(withSama(r.name))}</div></td>
           <td class="py-2.5 px-3">${escHtml(r.gender || "-")}${age !== "" ? `・${age}歳` : ""}<div class="text-[10px] text-slate-500">${escHtml(r.birthDate || "")}</div></td>
           <td class="py-2.5 px-3">${escHtml(r.careLevel || "-")}${careTo}</td>
           <td class="py-2.5 px-3">${escHtml(r.admissionDate || "-")}</td>
           <td class="py-2.5 px-3">${escHtml(d.doctor || "-")}<div class="text-[10px] text-slate-500">${escHtml(d.hospital || "")}</div></td>
-          <td class="py-2.5 px-3">
-            <div class="flex flex-wrap justify-center gap-1">
-              <button type="button" data-act="basic" data-room="${escHtml(r.room)}" class="px-3 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold">基本情報</button>
-            </div>
-          </td>
         </tr>`;
       }).join("");
     }
@@ -4434,7 +4428,7 @@
       function openSeatFrame(mode) {
         const frame = document.getElementById("seatFrame");
         if (!frame.src) {
-          frame.src = "seat.html?v=2026.12.18-1&embedded=1&mode=" + mode + (seatFrameRoom ? "&room=" + encodeURIComponent(seatFrameRoom) : "") /* 版を上げたらここも変える(古い座席表が残らないように) */;
+          frame.src = "seat.html?v=2026.12.18-2&embedded=1&mode=" + mode + (seatFrameRoom ? "&room=" + encodeURIComponent(seatFrameRoom) : "") /* 版を上げたらここも変える(古い座席表が残らないように) */;
           seatFrameStale = false;
           return;
         }
@@ -4479,11 +4473,11 @@
       document.getElementById("residentsInfoSearch").addEventListener("input", renderResidentsInfo);
       document.getElementById("residentsInfoFloor").addEventListener("change", renderResidentsInfo);
       document.getElementById("residentsInfoBody").addEventListener("click", e => {
-        const btn = e.target.closest("button[data-act]");
-        if (!btn) return;
-        const res = residentsList.find(r => String(r.room) === btn.dataset.room);
+        const row = e.target.closest("tr[data-room]");
+        if (!row) return;
+        const res = residentsList.find(r => String(r.room) === row.dataset.room);
         if (!res) return;
-        if (btn.dataset.act === "basic") openPersonCard(res);
+        openPersonCard(res);
       });
       setupBasicInfoModal();
       setupBasicCard();
