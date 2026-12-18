@@ -33,6 +33,9 @@
   </script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap');
+    /* 一覧の行を押したとき、座席表の詳細カードだけを一覧の上に出す */
+    #seatFrameView.card-overlay { position: fixed; inset: 0; z-index: 45; margin: 0; }
+    #seatFrameView.card-overlay iframe { height: 100% !important; min-height: 0 !important; background: transparent; }
     body {
       font-family: 'Zen Maru Gothic', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-tap-highlight-color: transparent;
@@ -100,7 +103,7 @@
             🌸 利用者情報管理システム
             <span class="text-[10px] sm:text-xs font-normal bg-emerald-700/80 px-2 py-0.5 rounded-full border border-emerald-600">利用者情報・座席表・居室・体重</span>
           </h1>
-          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.18-2</span></p>
+          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.18-3</span></p>
         </div>
       </div>
 
@@ -4407,7 +4410,13 @@
       };
       const tabs = { residents: "navTabResidents", seats: "navTabSeats", weight: "navTabWeight", visit: "navTabVisit", discharged: "navTabResidents" };
 
+      function showCardOverlay(on) {
+        views.seatframe.classList.toggle("card-overlay", on);
+        views.seatframe.classList.toggle("hidden", !on);
+      }
+
       function switchModuleTab(target) {
+        views.seatframe.classList.remove("card-overlay");
         Object.values(views).forEach(v => v.classList.add("hidden"));
         Object.values(tabs).forEach(id => { document.getElementById(id).className = TAB_INACTIVE; });
         document.getElementById(tabs[target]).className = TAB_ACTIVE;
@@ -4428,7 +4437,7 @@
       function openSeatFrame(mode) {
         const frame = document.getElementById("seatFrame");
         if (!frame.src) {
-          frame.src = "seat.html?v=2026.12.18-2&embedded=1&mode=" + mode + (seatFrameRoom ? "&room=" + encodeURIComponent(seatFrameRoom) : "") /* 版を上げたらここも変える(古い座席表が残らないように) */;
+          frame.src = "seat.html?v=2026.12.18-3&embedded=1&mode=" + mode + (seatFrameRoom ? "&room=" + encodeURIComponent(seatFrameRoom) : "") /* 版を上げたらここも変える(古い座席表が残らないように) */;
           seatFrameStale = false;
           return;
         }
@@ -4445,13 +4454,15 @@
         const frame = document.getElementById("seatFrame");
         const room = String(res.room);
         const w = frame.src && frame.contentWindow;
-        if (!frame.src) { seatFrameRoom = room; switchModuleTab("seats"); seatFrameRoom = ""; return; }
+        if (!frame.src) { seatFrameRoom = room; openSeatFrame("seats"); seatFrameRoom = ""; showCardOverlay(true); return; }
         if (!w || !w.openPersonCardAtRoom) return openBasicCard(res);
         if (seatFrameStale) { seatFrameStale = false; await w.pullFromGas(); }
-        if (w.openPersonCardAtRoom(room)) switchModuleTab("seats"); else openBasicCard(res);
+        if (w.openPersonCardAtRoom(room)) showCardOverlay(true); else openBasicCard(res);
       }
       window.addEventListener("message", e => {
-        if (e.origin === location.origin && e.data && e.data.type === "person-card-closed") switchModuleTab("residents");
+        if (e.origin !== location.origin || !e.data) return;
+        if (e.data.type === "person-card-closed") showCardOverlay(false);
+        if (e.data.type === "person-card-to-seats") switchModuleTab("seats");
       });
 
       // 座席表側で保存したら、こちらの名簿も読み直す

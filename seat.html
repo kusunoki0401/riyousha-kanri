@@ -214,6 +214,9 @@
       }
     }
     body.embedded .embed-hide { display: none !important; }
+    /* 一覧の行から開いたとき: 詳細カードだけを一覧の上に出す(後ろの座席表は見せない) */
+    body.card-only { background: transparent !important; }
+    body.card-only > *:not(.fixed) { visibility: hidden !important; }
 
     /* スマホ: 見出し部分を小さくして座席表を広く見せる */
     @media screen and (max-width: 640px), screen and (max-height: 500px) {
@@ -2887,7 +2890,6 @@
       const room = getRoomByNo(targetRoomNo, currentFloor);
       if (!room || room.vacant) return;
       const person = getMergedPersonData({ roomNo: targetRoomNo, floor: currentFloor });
-      cardFromList = false;
       quickActiveSeatId = person?.seatId ?? null;
       quickActiveRoomNo = targetRoomNo;
       renderPersonCardModal(person);
@@ -2904,32 +2906,40 @@
       window.switchFloor(floor);
       openPersonCardByRoom(no);
       cardFromList = true;
+      document.body.classList.add("card-only");
       return true;
     };
     // 一覧から開いたカードを閉じたら、親画面で一覧に戻す
-    function closeCardAndReturn() {
-      const back = cardFromList;
-      closeQuickView();
-      if (back) window.parent.postMessage({ type: 'person-card-closed' }, location.origin);
-    }
-
     function closeQuickView() {
       document.getElementById('quickViewModal').classList.add('hidden');
       quickActiveSeatId = null;
       quickActiveRoomNo = null;
+      if (cardFromList) {
+        cardFromList = false;
+        document.body.classList.remove('card-only');
+        window.parent.postMessage({ type: 'person-card-closed' }, location.origin);
+      }
+    }
+    // カードの編集ボタンは座席表の編集画面を使うので、一覧の上のカード表示をやめて座席表に移る
+    function leaveCardToSeats() {
+      if (!cardFromList) return;
+      cardFromList = false;
+      document.body.classList.remove('card-only');
+      window.parent.postMessage({ type: 'person-card-to-seats' }, location.origin);
     }
 
-    document.getElementById('quickCloseBtn')?.addEventListener('click', closeCardAndReturn);
+    document.getElementById('quickCloseBtn')?.addEventListener('click', closeQuickView);
     // 基本情報の編集は親画面（利用者情報管理システム）の編集画面で行う
     document.getElementById('quickOpenBasicEditBtn')?.addEventListener('click', () => {
       if (quickActiveRoomNo && window.parent.openBasicInfoByRoom) window.parent.openBasicInfoByRoom(String(quickActiveRoomNo));
     });
-    document.getElementById('quickCancelBtn')?.addEventListener('click', closeCardAndReturn);
+    document.getElementById('quickCancelBtn')?.addEventListener('click', closeQuickView);
 
     // 「📝 食事・お薬・既往歴・アセスメントを編集」ボタンを押したときに編集モーダルを開く
     document.getElementById('quickOpenDetailBtn')?.addEventListener('click', () => {
       const seatId = quickActiveSeatId;
       const roomNo = quickActiveRoomNo;
+      leaveCardToSeats();
       closeQuickView();
       if (seatId !== null && seatId !== undefined) {
         openSeatModal(seatId);
@@ -2941,6 +2951,7 @@
     // 「居室・家族を編集」ボタンを押したときに居室編集モーダルを開く
     document.getElementById('quickOpenRoomEditBtn')?.addEventListener('click', () => {
       const roomNo = quickActiveRoomNo;
+      leaveCardToSeats();
       closeQuickView();
       if (roomNo) {
         openRoomEditModal(roomNo);
@@ -3932,6 +3943,7 @@
 
     // 親画面（index.html）に埋め込まれたときは、親のタブで画面を切り替える
     if (new URLSearchParams(location.search).get('embedded') === '1') document.body.classList.add('embedded');
+    if (new URLSearchParams(location.search).get('room')) document.body.classList.add('card-only'); // 読み込み中も座席表を見せない
 
     // 座席表・居室マップ(幅960px)をスマホの画面幅に収める。細部は指で拡大して見る
     const sheetFit = new ResizeObserver(entries => entries.forEach(e => {
@@ -3950,7 +3962,10 @@
       await pullFromGas();
       switchFloor(currentFloor);
       const room = new URLSearchParams(location.search).get('room'); // 一覧の「開く」から初めて読み込まれたとき
-      if (room) window.openPersonCardAtRoom(room);
+      if (room && !window.openPersonCardAtRoom(room)) { // 開けなければ一覧に戻す
+        document.body.classList.remove('card-only');
+        window.parent.postMessage({ type: 'person-card-closed' }, location.origin);
+      }
     });
   </script>
 </body>
