@@ -100,7 +100,7 @@
             🌸 利用者情報管理システム
             <span class="text-[10px] sm:text-xs font-normal bg-emerald-700/80 px-2 py-0.5 rounded-full border border-emerald-600">利用者情報・座席表・居室・体重</span>
           </h1>
-          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.14-5</span></p>
+          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.18-1</span></p>
         </div>
       </div>
 
@@ -2144,6 +2144,7 @@
       }
     });
 
+    let seatFrameRoom = ""; // 一覧の「開く」から座席表を初めて読み込むとき、開く居室
     let seatFrameStale = true; // 名簿を保存したら、座席表タブを次に開いたとき読み直す
     async function postToGas(body) {
       if (!currentGasUrl) return null;
@@ -4433,7 +4434,7 @@
       function openSeatFrame(mode) {
         const frame = document.getElementById("seatFrame");
         if (!frame.src) {
-          frame.src = "seat.html?v=2026.12.14-5&embedded=1&mode=" + mode /* 版を上げたらここも変える(古い座席表が残らないように) */;
+          frame.src = "seat.html?v=2026.12.18-1&embedded=1&mode=" + mode + (seatFrameRoom ? "&room=" + encodeURIComponent(seatFrameRoom) : "") /* 版を上げたらここも変える(古い座席表が残らないように) */;
           seatFrameStale = false;
           return;
         }
@@ -4444,6 +4445,20 @@
           w.pullFromGas();
         }
       }
+
+      // 一覧の「開く」: 座席表の利用者詳細カードを開く。開けない居室(空室など)は従来の基本情報カード
+      async function openPersonCard(res) {
+        const frame = document.getElementById("seatFrame");
+        const room = String(res.room);
+        const w = frame.src && frame.contentWindow;
+        if (!frame.src) { seatFrameRoom = room; switchModuleTab("seats"); seatFrameRoom = ""; return; }
+        if (!w || !w.openPersonCardAtRoom) return openBasicCard(res);
+        if (seatFrameStale) { seatFrameStale = false; await w.pullFromGas(); }
+        if (w.openPersonCardAtRoom(room)) switchModuleTab("seats"); else openBasicCard(res);
+      }
+      window.addEventListener("message", e => {
+        if (e.origin === location.origin && e.data && e.data.type === "person-card-closed") switchModuleTab("residents");
+      });
 
       // 座席表側で保存したら、こちらの名簿も読み直す
       window.addEventListener("message", e => {
@@ -4468,7 +4483,7 @@
         if (!btn) return;
         const res = residentsList.find(r => String(r.room) === btn.dataset.room);
         if (!res) return;
-        if (btn.dataset.act === "basic") openBasicCard(res);
+        if (btn.dataset.act === "basic") openPersonCard(res);
       });
       setupBasicInfoModal();
       setupBasicCard();

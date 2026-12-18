@@ -1170,6 +1170,26 @@
 
         <!-- ==================== セクション0：基本情報（介護認定・医療機関・ご家族・住所） ==================== -->
         <div id="quickSectionBasic" class="space-y-4 hidden">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="border border-indigo-200 bg-indigo-50/40 rounded-2xl p-3.5 space-y-2 text-xs">
+              <div class="font-black text-indigo-950">🏥 かかりつけ医療機関</div>
+              <div class="bg-white p-2.5 rounded-xl border border-indigo-200 space-y-1">
+                <div><span class="text-[10px] font-bold text-slate-400 block">主病院</span><span id="quickBasicHospital" class="font-bold text-slate-800">—</span></div>
+                <div><span class="text-[10px] font-bold text-slate-400 block">主治医</span><span id="quickBasicDoctor" class="font-bold text-slate-800">—</span></div>
+                <div><span class="text-[10px] font-bold text-slate-400 block">連絡先</span><span id="quickBasicHospitalTel" class="font-bold text-slate-800">—</span></div>
+              </div>
+            </div>
+            <div class="border border-amber-200 bg-amber-50/40 rounded-2xl p-3.5 space-y-2 text-xs">
+              <div class="font-black text-amber-950">👪 家族構成・連絡先</div>
+              <div id="quickBasicFamilyInfo" class="bg-white p-2.5 rounded-xl border border-amber-200 font-semibold text-slate-800 leading-relaxed whitespace-pre-line">—</div>
+            </div>
+          </div>
+
+          <div class="border border-rose-200 bg-rose-50/30 rounded-2xl p-3.5 space-y-2 text-xs">
+            <div class="font-black text-rose-950">🩺 既往歴</div>
+            <div id="quickBasicHistory" class="bg-white p-2.5 rounded-xl border border-rose-200 font-medium text-slate-800 leading-relaxed whitespace-pre-line">—</div>
+          </div>
+
           <div class="border border-teal-200 bg-teal-50/40 rounded-2xl p-3.5 space-y-2.5 text-xs">
             <div class="font-black text-teal-950 flex flex-wrap items-center justify-between gap-2">
               <span>📄 介護認定・自立度</span>
@@ -1199,21 +1219,6 @@
               <div class="bg-white p-2 rounded-xl border border-emerald-200/80"><div class="text-[10px] font-bold text-slate-400">副食</div><div id="quickBasicMealSide" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5">—</div></div>
               <div class="bg-white p-2 rounded-xl border border-emerald-200/80"><div class="text-[10px] font-bold text-slate-400">汁物（トロミ）</div><div id="quickBasicMealSoup" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5">—</div></div>
               <div class="bg-white p-2 rounded-xl border border-emerald-200/80"><div class="text-[10px] font-bold text-slate-400">制限食</div><div id="quickBasicMealRestriction" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5">—</div></div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div class="border border-indigo-200 bg-indigo-50/40 rounded-2xl p-3.5 space-y-2 text-xs">
-              <div class="font-black text-indigo-950">🏥 かかりつけ医療機関</div>
-              <div class="bg-white p-2.5 rounded-xl border border-indigo-200 space-y-1">
-                <div><span class="text-[10px] font-bold text-slate-400 block">主病院</span><span id="quickBasicHospital" class="font-bold text-slate-800">—</span></div>
-                <div><span class="text-[10px] font-bold text-slate-400 block">主治医</span><span id="quickBasicDoctor" class="font-bold text-slate-800">—</span></div>
-                <div><span class="text-[10px] font-bold text-slate-400 block">連絡先</span><span id="quickBasicHospitalTel" class="font-bold text-slate-800">—</span></div>
-              </div>
-            </div>
-            <div class="border border-amber-200 bg-amber-50/40 rounded-2xl p-3.5 space-y-2 text-xs">
-              <div class="font-black text-amber-950">👪 家族構成・連絡先</div>
-              <div id="quickBasicFamilyInfo" class="bg-white p-2.5 rounded-xl border border-amber-200 font-semibold text-slate-800 leading-relaxed whitespace-pre-line">—</div>
             </div>
           </div>
 
@@ -2855,6 +2860,7 @@
       setText('quickBasicMealRestriction', person.mealRestriction || '制限なし');
       setText('quickBasicAdmission', sv.meta && sv.meta.admissionDate ? `入居 ${sv.meta.admissionDate}` : '');
       document.getElementById('quickBasicMedication').innerHTML = medicationHtml(bd.medication);
+      setText('quickBasicHistory', person.medicalHistory || '未登録');
       const basicEditBtn = document.getElementById('quickOpenBasicEditBtn');
       if (basicEditBtn) basicEditBtn.classList.toggle('hidden', !(person.roomNo && window.parent !== window && window.parent.openBasicInfoByRoom));
 
@@ -2869,6 +2875,7 @@
         return;
       }
       const person = getMergedPersonData({ seatId, floor: currentFloor });
+      cardFromList = false;
       quickActiveSeatId = seatId;
       quickActiveRoomNo = person?.roomNo || null;
       renderPersonCardModal(person);
@@ -2880,11 +2887,31 @@
       const room = getRoomByNo(targetRoomNo, currentFloor);
       if (!room || room.vacant) return;
       const person = getMergedPersonData({ roomNo: targetRoomNo, floor: currentFloor });
+      cardFromList = false;
       quickActiveSeatId = person?.seatId ?? null;
       quickActiveRoomNo = targetRoomNo;
       renderPersonCardModal(person);
     }
     window.openPersonCardByRoom = openPersonCardByRoom;
+
+    // 親画面の利用者情報一覧の「開く」から呼ぶ。開けたらtrue、空室などで開けなければfalse
+    let cardFromList = false;
+    window.openPersonCardAtRoom = function(roomNo) {
+      const no = String(roomNo);
+      const floor = no.charAt(0) === '3' ? 3 : 2;
+      const room = getRoomByNo(no, floor);
+      if (!room || room.vacant) return false;
+      window.switchFloor(floor);
+      openPersonCardByRoom(no);
+      cardFromList = true;
+      return true;
+    };
+    // 一覧から開いたカードを閉じたら、親画面で一覧に戻す
+    function closeCardAndReturn() {
+      const back = cardFromList;
+      closeQuickView();
+      if (back) window.parent.postMessage({ type: 'person-card-closed' }, location.origin);
+    }
 
     function closeQuickView() {
       document.getElementById('quickViewModal').classList.add('hidden');
@@ -2892,12 +2919,12 @@
       quickActiveRoomNo = null;
     }
 
-    document.getElementById('quickCloseBtn')?.addEventListener('click', closeQuickView);
+    document.getElementById('quickCloseBtn')?.addEventListener('click', closeCardAndReturn);
     // 基本情報の編集は親画面（利用者情報管理システム）の編集画面で行う
     document.getElementById('quickOpenBasicEditBtn')?.addEventListener('click', () => {
       if (quickActiveRoomNo && window.parent.openBasicInfoByRoom) window.parent.openBasicInfoByRoom(String(quickActiveRoomNo));
     });
-    document.getElementById('quickCancelBtn')?.addEventListener('click', closeQuickView);
+    document.getElementById('quickCancelBtn')?.addEventListener('click', closeCardAndReturn);
 
     // 「📝 食事・お薬・既往歴・アセスメントを編集」ボタンを押したときに編集モーダルを開く
     document.getElementById('quickOpenDetailBtn')?.addEventListener('click', () => {
@@ -3922,6 +3949,8 @@
       if (mode === 'rooms' || mode === 'seats') switchAppMode(mode);
       await pullFromGas();
       switchFloor(currentFloor);
+      const room = new URLSearchParams(location.search).get('room'); // 一覧の「開く」から初めて読み込まれたとき
+      if (room) window.openPersonCardAtRoom(room);
     });
   </script>
 </body>
