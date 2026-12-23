@@ -1228,7 +1228,6 @@
             <div id="quickBasicMedication" class="bg-white p-2.5 rounded-xl border border-amber-200 font-medium text-slate-800 leading-relaxed whitespace-pre-line">未登録</div>
           </div>
 
-          <button id="quickOpenBasicEditBtn" type="button" class="w-full py-2.5 px-3 bg-teal-700 hover:bg-teal-800 text-white rounded-xl font-bold text-xs sm:text-sm shadow-sm hidden">🪪 基本情報を編集</button>
         </div>
 
         <!-- ==================== セクションA：食事内容・お薬・既往歴・ご家族 ==================== -->
@@ -1408,16 +1407,7 @@
       </div>
 
       <!-- アクションボタンエリア -->
-      <div class="p-3.5 bg-slate-100 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div class="flex flex-wrap gap-2 flex-1">
-          <button id="quickOpenDetailBtn" type="button" class="flex-1 min-w-[200px] py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-xl font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition">
-            <span>📝 食事・お薬・既往歴・アセスメントを編集</span>
-          </button>
-          <button id="quickOpenRoomEditBtn" type="button" class="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-bold text-xs shadow-sm flex items-center justify-center gap-1.5 transition">
-            <i class="fa-solid fa-pen-to-square"></i>
-            <span>居室・家族を編集</span>
-          </button>
-        </div>
+      <div class="p-3.5 bg-slate-100 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2 shrink-0">
         <button id="quickCancelBtn" type="button" class="px-3 py-2 text-xs text-slate-600 hover:bg-slate-200 rounded-xl font-bold transition">
           とじる
         </button>
@@ -2505,8 +2495,6 @@
     }
 
     // ─── 個人総合カルテ・アセスメントシート（ポップアップモーダル：食堂座席・居室マップ共通） ───
-    let quickActiveSeatId = null;
-    let quickActiveRoomNo = null;
     let currentEditingRoomNo = null;
 
     function switchQuickModalTab(mode) {
@@ -2593,7 +2581,7 @@
           return;
         }
         let html = `<div class="text-xs text-slate-700 mb-1">${escHtml(l)}</div>`;
-        if (l.indexOf("傷病名") === 0) html = `<div class="mb-2 text-xs"><span class="font-bold text-rose-800">🩺 ${escHtml(l)}</span></div>`;
+        if (l.indexOf("傷病名") === 0) html = `<div class="mb-2.5 p-2.5 rounded-xl bg-rose-50 border-2 border-rose-300"><div class="text-xs font-black text-rose-800 mb-1.5">🩺 傷病名</div><div class="flex flex-wrap gap-1.5">${l.replace(/^傷病名[:：]?/, "").split(/[,，、]/).map(x => x.trim()).filter(Boolean).map(x => `<span class="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-sm font-black text-rose-900">${escHtml(x)}</span>`).join("")}</div></div>`;
         else if (l.indexOf("経過") === 0) html = `<div class="mb-2 p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-slate-800">📝 ${escHtml(l)}</div>`;
         else if (l.charAt(0) === "【" && l.indexOf("報告書") > 0) html = `<div class="text-[11px] font-bold text-slate-500 mb-1.5">${escHtml(l)}</div>`;
         else if (l.charAt(0) === "※") html = `<div class="text-[10px] text-slate-400 mb-1">${escHtml(l)}</div>`;
@@ -2798,7 +2786,6 @@
       const roomDirEl = document.getElementById('quickRoomDirection');
       const familyEl = document.getElementById('quickFamilyDetail');
       const roomNotesEl = document.getElementById('quickRoomNotesDetail');
-      const roomEditBtn = document.getElementById('quickOpenRoomEditBtn');
 
       if (roomDirEl) {
         roomDirEl.textContent = person.roomNo
@@ -2810,13 +2797,6 @@
       }
       if (roomNotesEl) {
         roomNotesEl.textContent = person.roomNotes || '—';
-      }
-      if (roomEditBtn) {
-        if (person.roomNo) {
-          roomEditBtn.classList.remove('hidden');
-        } else {
-          roomEditBtn.classList.add('hidden');
-        }
       }
 
       // ─── 4. アセスメント詳細（身体ADL・排泄・入浴・精神・感覚） ───
@@ -2866,8 +2846,6 @@
       setText('quickBasicAdmission', sv.meta && sv.meta.admissionDate ? `入居 ${sv.meta.admissionDate}` : '');
       document.getElementById('quickBasicMedication').innerHTML = medicationHtml(bd.medication);
       setText('quickBasicHistory', person.medicalHistory || '未登録');
-      const basicEditBtn = document.getElementById('quickOpenBasicEditBtn');
-      if (basicEditBtn) basicEditBtn.classList.toggle('hidden', !(person.roomNo && window.parent !== window && window.parent.openBasicInfoByRoom));
 
       switchQuickModalTab('basic');
       document.getElementById('quickViewModal').classList.remove('hidden');
@@ -2881,8 +2859,6 @@
       }
       const person = getMergedPersonData({ seatId, floor: currentFloor });
       cardFromList = false;
-      quickActiveSeatId = seatId;
-      quickActiveRoomNo = person?.roomNo || null;
       renderPersonCardModal(person);
     }
     window.openQuickView = openQuickView;
@@ -2892,8 +2868,6 @@
       const room = getRoomByNo(targetRoomNo, currentFloor);
       if (!room || room.vacant) return;
       const person = getMergedPersonData({ roomNo: targetRoomNo, floor: currentFloor });
-      quickActiveSeatId = person?.seatId ?? null;
-      quickActiveRoomNo = targetRoomNo;
       renderPersonCardModal(person);
     }
     window.openPersonCardByRoom = openPersonCardByRoom;
@@ -2914,51 +2888,15 @@
     // 一覧から開いたカードを閉じたら、親画面で一覧に戻す
     function closeQuickView() {
       document.getElementById('quickViewModal').classList.add('hidden');
-      quickActiveSeatId = null;
-      quickActiveRoomNo = null;
       if (cardFromList) {
         cardFromList = false;
         document.body.classList.remove('card-only');
         window.parent.postMessage({ type: 'person-card-closed' }, location.origin);
       }
     }
-    // カードの編集ボタンは座席表の編集画面を使うので、一覧の上のカード表示をやめて座席表に移る
-    function leaveCardToSeats() {
-      if (!cardFromList) return;
-      cardFromList = false;
-      document.body.classList.remove('card-only');
-      window.parent.postMessage({ type: 'person-card-to-seats' }, location.origin);
-    }
-
     document.getElementById('quickCloseBtn')?.addEventListener('click', closeQuickView);
-    // 基本情報の編集は親画面（利用者情報管理システム）の編集画面で行う
-    document.getElementById('quickOpenBasicEditBtn')?.addEventListener('click', () => {
-      if (quickActiveRoomNo && window.parent.openBasicInfoByRoom) window.parent.openBasicInfoByRoom(String(quickActiveRoomNo));
-    });
+    // カードは見るだけ。編集は「居室・フロア」画面と、親画面の体重管理から行う
     document.getElementById('quickCancelBtn')?.addEventListener('click', closeQuickView);
-
-    // 「📝 食事・お薬・既往歴・アセスメントを編集」ボタンを押したときに編集モーダルを開く
-    document.getElementById('quickOpenDetailBtn')?.addEventListener('click', () => {
-      const seatId = quickActiveSeatId;
-      const roomNo = quickActiveRoomNo;
-      leaveCardToSeats();
-      closeQuickView();
-      if (seatId !== null && seatId !== undefined) {
-        openSeatModal(seatId);
-      } else if (roomNo) {
-        openProfileModalForRoom(roomNo);
-      }
-    });
-
-    // 「居室・家族を編集」ボタンを押したときに居室編集モーダルを開く
-    document.getElementById('quickOpenRoomEditBtn')?.addEventListener('click', () => {
-      const roomNo = quickActiveRoomNo;
-      leaveCardToSeats();
-      closeQuickView();
-      if (roomNo) {
-        openRoomEditModal(roomNo);
-      }
-    });
 
     // 生年月日入力時の年齢自動更新イベントリスナー
     document.getElementById('modalBirthInput').addEventListener('input', function(e) {
