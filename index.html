@@ -10,8 +10,6 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <!-- Chart.js for weight progression tracking -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- スマホ登録用QRコード生成 -->
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -103,7 +101,7 @@
             🌸 利用者情報管理システム
             <span class="text-[10px] sm:text-xs font-normal bg-emerald-700/80 px-2 py-0.5 rounded-full border border-emerald-600">利用者情報・座席表・居室・体重</span>
           </h1>
-          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.23-1</span></p>
+          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.23-3</span></p>
         </div>
       </div>
 
@@ -131,40 +129,20 @@
 
   <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6 flex-1 w-full">
 
-    <!-- 未登録端末の案内（連携先URLが登録されていない端末ではデータを一切表示しない） -->
-    <div id="unregisteredNotice" class="hidden mb-4 p-5 bg-white border-2 border-slate-300 rounded-2xl text-slate-700 shadow-sm text-center space-y-2">
+    <!-- ログイン（パスワードを入れていない端末ではデータを一切表示しない） -->
+    <form id="loginPanel" class="hidden mb-4 mx-auto max-w-md p-5 bg-white border-2 border-emerald-200 rounded-2xl text-slate-700 shadow-sm space-y-3">
       <div class="flex justify-center">
-        <i data-lucide="lock" class="w-8 h-8 text-slate-500"></i>
+        <i data-lucide="lock" class="w-8 h-8 text-emerald-700"></i>
       </div>
-      <p class="font-bold text-base text-slate-800">この端末は未登録です</p>
-      <p class="text-xs sm:text-sm leading-relaxed">
-        利用者の記録を表示するには、この端末の登録が必要です。<br>
-        管理者に登録を依頼してください（登録済みの端末に表示されるQRコードを読み取ると登録できます）。
-      </p>
-      <p id="unregisteredHomeScreenHint" class="hidden text-xs leading-relaxed bg-amber-50 border border-amber-200 text-amber-900 rounded-lg p-2.5 text-left">
-        <strong>ホーム画面のアイコンから開いている場合：</strong>このアイコンを長押しして削除し、QRコードを読み取って開いた画面から、もう一度「ホーム画面に追加」してください。追加したアイコンは自動で登録されます。
-      </p>
-      <button id="openSettingsFromNoticeBtn" class="mt-1 px-4 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-xs font-bold">
-        URLを入力して登録する
-      </button>
-    </div>
-
-    <!-- iPhone・iPadでQRコードから登録した直後の案内（ホーム画面に追加するとアイコン側も自動で登録される） -->
-    <div id="homeScreenGuide" class="hidden mb-4 p-4 bg-emerald-50 border-2 border-emerald-300 rounded-2xl text-emerald-900 shadow-sm space-y-2">
-      <p class="font-bold text-sm flex items-center gap-1.5">
-        <i data-lucide="smartphone" class="w-4 h-4"></i>
-        この端末を登録しました
-      </p>
-      <p class="text-xs leading-relaxed">
-        ホーム画面にアイコンを置く場合は、<strong>この画面のまま</strong>、共有ボタン（<i data-lucide="share" class="w-3.5 h-3.5 inline"></i>）→「<strong>ホーム画面に追加</strong>」を押してください。追加したアイコンから開いても、登録済みの状態で使えます。
-      </p>
-      <p class="text-[11px] text-rose-700 font-bold">この画面のアドレスには登録情報が入っています。アドレスをコピーして人に送らないでください。</p>
-      <div class="text-right">
-        <button id="closeHomeScreenGuideBtn" type="button" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold">
-          ホーム画面に追加した／追加しない
-        </button>
-      </div>
-    </div>
+      <p class="font-bold text-base text-slate-800 text-center">パスワードを入力してください</p>
+      <input type="text" name="username" value="利用者情報管理システム" autocomplete="username" class="hidden" tabindex="-1" aria-hidden="true">
+      <label for="loginPass" class="block text-sm font-bold">パスワード</label>
+      <input type="password" id="loginPass" autocomplete="current-password" autocapitalize="off" spellcheck="false" required class="w-full border border-slate-300 rounded-lg p-3 text-base focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="loginShowPass" class="w-4 h-4"> 入力した文字を表示する</label>
+      <p id="loginError" role="alert" class="hidden text-sm text-rose-700 font-bold"></p>
+      <button id="loginBtn" type="submit" class="w-full px-4 py-3 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white rounded-lg text-sm font-bold">入る</button>
+      <p class="text-xs text-slate-500">一度入ると、この端末では次から入力なしで開きます。</p>
+    </form>
 
     <!-- Diagnostics Banner (Shown only on connection difficulty) -->
     <div id="diagnosticsBanner" class="hidden mb-4 p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-xs sm:text-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 shadow-sm">
@@ -1147,7 +1125,7 @@
       <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between">
         <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
           <i data-lucide="settings" class="w-4 h-4 text-emerald-400"></i>
-          端末の登録・連携設定
+          設定
         </h3>
         <button id="closeSettingsModalBtn" class="text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -1155,42 +1133,11 @@
       </div>
 
       <div class="p-5 space-y-4 text-xs sm:text-sm max-h-[80vh] overflow-y-auto">
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">この端末の連携先URL（鍵）</label>
-          <input type="url" id="gasUrlInput" autocomplete="off" class="w-full border border-slate-300 rounded-lg p-2 text-xs font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="https://script.google.com/macros/s/.../exec">
-          <p class="text-[11px] text-slate-500 mt-1">※このURLが登録された端末だけが利用者データを表示できます。URLは鍵と同じなので、LINEや掲示などで共有しないでください。</p>
-          <p id="gasUrlError" class="hidden text-[11px] text-rose-600 mt-1 font-bold">URLの形式が正しくありません（https://script.google.com/macros/s/…/exec の形）。</p>
-        </div>
-
-        <div class="pt-1 flex items-center justify-between gap-2">
-          <button id="clearGasUrlBtn" class="text-slate-500 hover:text-rose-600 underline text-xs">
-            この端末の登録を解除
-          </button>
-          <button id="saveGasSettingsBtn" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold shadow-md">
-            保存して再接続
-          </button>
-        </div>
-
-        <!-- スマホ登録用QRコード（登録済みの端末でのみ表示） -->
-        <div id="setupQrSection" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-2">
-          <div class="font-bold text-emerald-900 flex items-center gap-1.5">
-            <i data-lucide="smartphone" class="w-4 h-4 text-emerald-700"></i>
-            スマホ・他の端末を登録する
-          </div>
-          <p class="text-[11px] text-emerald-900 leading-relaxed">
-            登録したい端末のカメラでQRコードを読み取ると、アプリが開いて自動で登録されます。
-          </p>
-          <div class="flex justify-center">
-            <button id="showSetupQrBtn" type="button" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg font-bold text-xs">
-              QRコードを表示する
-            </button>
-          </div>
-          <div id="setupQrBox" class="hidden flex flex-col items-center gap-2">
-            <div id="setupQrImage" class="bg-white p-2 rounded-lg border border-emerald-200"></div>
-            <p class="text-[11px] text-rose-700 font-bold text-center">読み取りが終わったら閉じてください。写真に撮ったり、印刷したりしないでください。</p>
-            <button id="hideSetupQrBtn" type="button" class="text-emerald-800 underline text-xs">QRコードを閉じる</button>
-          </div>
-        </div>
+        <p>読み込めないときは、通信状況を確認して「最新同期」を押してください。</p>
+        <p class="text-slate-500">使わなくなる端末や、人に渡す端末は、ログアウトしておいてください。端末に残っている利用者の控えも消えます。</p>
+        <button id="logoutBtn" class="px-4 py-2 border border-rose-300 text-rose-700 hover:bg-rose-50 rounded-lg font-bold">
+          この端末からログアウト
+        </button>
       </div>
     </div>
   </div>
@@ -1356,22 +1303,14 @@
 
   <script>
     // Storage & API Configuration
-    const STORAGE_KEY_GAS_URL = "care_facility_gas_url";
+    // 接続先。GASがパスワードを確認するので、公開しても中身は見られない。
+    // GASをパスワード確認のない古い版に戻すときは、先にここを空にして公開すること（誰でも読めてしまう）
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbxiMqll58Abiai2f_yWJnoXgzIQRFwK6okXdicCUaBEg7ZeXyG9HSA6mBA3lqWtcDi7/exec";
+    const STORAGE_KEY_GAS_URL = "care_facility_gas_url"; // seat.html が読む
+    const STORAGE_KEY_TOKEN = "care_facility_token";
     const STORAGE_KEY_OFFLINE_DATA = "care_facility_offline_cache";
-    // 連携先URLはこのファイルに書かない（公開リポジトリのため）。各端末で一度だけ登録する。
-    const GAS_URL_PATTERN = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/;
-
-    function isValidGasUrl(url) {
-      return typeof url === "string" && GAS_URL_PATTERN.test(url.trim());
-    }
-
-    function readStoredGasUrl() {
-      try {
-        const stored = localStorage.getItem(STORAGE_KEY_GAS_URL) || "";
-        return isValidGasUrl(stored) ? stored.trim() : "";
-      } catch (e) {
-        return "";
-      }
+    function readStoredToken() {
+      try { return GAS_URL ? localStorage.getItem(STORAGE_KEY_TOKEN) || "" : ""; } catch (e) { return ""; }
     }
 
     // 端末の現地日付（日本時間）を YYYY-MM-DD で返す。toISOString() は世界標準時のため0〜9時に前日になる
@@ -1389,75 +1328,85 @@
     }
 
     // State Variables
-    let currentGasUrl = readStoredGasUrl();
+    let authToken = readStoredToken(); // 空＝ログインしていない
 
-    // iPhone・iPad（iPadOSはMacと名乗るためタッチ対応で判定）
-    function isAppleMobile() {
-      return /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    }
-
-    // ホーム画面に追加したアプリとして開かれているか
-    function isStandaloneApp() {
-      return window.navigator.standalone === true ||
-        (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
-    }
-
-    // iPhone・iPadのホーム画面アプリはSafariと保存場所が別になる。
-    // そこで、Safariで登録リンクを開いたときはアドレスに登録情報を残し、
-    // その画面のまま「ホーム画面に追加」すれば、ホーム画面アプリも起動時に自動で登録されるようにする。
-    function keepsSetupLinkForHomeScreen() {
-      return isAppleMobile() && !isStandaloneApp();
-    }
-
-    // 登録リンク（アプリURL#setup=<連携先URL>）で開かれたときに、この端末へ登録する。
-    // 「#」以降はサーバーへ送られない。iPhone・iPadのSafari以外では、登録後にアドレス欄・履歴から消す。
-    function applySetupFromHash() {
-      const hash = window.location.hash || "";
-      if (!hash.startsWith("#setup=")) return null;
-      let candidate = "";
-      try { candidate = decodeURIComponent(hash.slice("#setup=".length)); } catch (e) {}
-      if (!isValidGasUrl(candidate) || !keepsSetupLinkForHomeScreen()) {
-        clearSetupHash();
+    // 読み書きはすべてここを通す。パスワードが変わっていたらログイン画面に戻す
+    async function callGas(body) {
+      const token = authToken;
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ ...body, token })
+      });
+      const text = await res.text();
+      let json;
+      try { json = JSON.parse(text); } catch (e) {
+        console.error("サーバー応答がJSONではありません:", text);
+        throw new Error("データの読み書き先から正しい返事がありませんでした");
       }
-      if (!isValidGasUrl(candidate)) return "invalid";
-      const alreadyRegistered = currentGasUrl === candidate.trim();
-      currentGasUrl = candidate.trim();
-      localStorage.setItem(STORAGE_KEY_GAS_URL, currentGasUrl);
-      if (keepsSetupLinkForHomeScreen()) return "registered-homescreen";
-      // ホーム画面アプリは起動のたびに登録リンクを読むので、2回目以降は何も表示しない
-      return alreadyRegistered ? "unchanged" : "registered";
+      if (json && json.code === "auth" && token && token === authToken) logout("パスワードが変わりました。新しいパスワードを入れてください");
+      return json;
     }
 
-    function clearSetupHash() {
-      if ((window.location.hash || "").startsWith("#setup=")) {
-        history.replaceState(null, "", window.location.pathname + window.location.search);
-      }
+    function showLoginError(message) {
+      const el = document.getElementById("loginError");
+      el.textContent = message || "";
+      el.classList.toggle("hidden", !message);
     }
 
-    function notifySetupResult(result) {
-      if (result === "registered") {
-        showToast("この端末を登録しました");
-      } else if (result === "registered-homescreen") {
-        showToast("この端末を登録しました");
-        document.getElementById("homeScreenGuide")?.classList.remove("hidden");
-      } else if (result === "invalid") {
-        showToast("登録用リンクが正しくありません。管理者に確認してください", "warning");
+    async function login(e) {
+      e.preventDefault();
+      const input = document.getElementById("loginPass");
+      const btn = document.getElementById("loginBtn");
+      if (!GAS_URL) return showLoginError("切り替えの準備中です。管理者に確認してください");
+      showLoginError("");
+      btn.disabled = true;
+      btn.textContent = "確認中...";
+      try {
+        const json = await callGas({ action: "login", pass: input.value });
+        if (json.status !== "success" || !json.token) return showLoginError(json.message || "入れませんでした");
+        authToken = json.token;
+        localStorage.setItem(STORAGE_KEY_TOKEN, authToken);
+        localStorage.setItem(STORAGE_KEY_GAS_URL, GAS_URL);
+        input.value = "";
+        seatFrameStale = true;
+        reloadSeatFrame();
+        loadDataFromSpreadsheet();
+        fetchMedicalRecordsFromDrive(true);
+      } catch (err) {
+        showLoginError("つながりませんでした。通信状況を確認して、もう一度押してください");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "入る";
       }
     }
 
-    function buildSetupLink() {
-      if (!currentGasUrl) return "";
-      return `${window.location.origin}${window.location.pathname}#setup=${encodeURIComponent(currentGasUrl)}`;
+    // 入場証と、端末に残っている利用者の控えを消す
+    function clearLocalData() {
+      [STORAGE_KEY_TOKEN, STORAGE_KEY_GAS_URL, STORAGE_KEY_OFFLINE_DATA, STORAGE_KEY_MEDICAL_CACHE, STORAGE_KEY_MEDICAL_FOLDER].forEach(k => localStorage.removeItem(k));
+      cachedMedicalRecords = [];
+      currentMedicalFolderId = "";
+      photoCache = null;
     }
 
-    function updateUnregisteredNotice() {
-      const notice = document.getElementById("unregisteredNotice");
-      if (notice) notice.classList.toggle("hidden", !!currentGasUrl);
-      // ホーム画面アプリで未登録のときは、追加し直す手順を案内する
-      const homeHint = document.getElementById("unregisteredHomeScreenHint");
-      if (homeHint) homeHint.classList.toggle("hidden", !(isAppleMobile() && isStandaloneApp()));
-      if (!currentGasUrl) hideDiagnosticsBanner();
+    function logout(message) {
+      authToken = "";
+      clearLocalData();
+      reloadSeatFrame();
+      loadDataFromSpreadsheet();
+      showLoginError(message);
+    }
+
+    // 座席表は開き直すまで前の内容を持っているので、読み込み直して消す
+    function reloadSeatFrame() {
+      const frame = document.getElementById("seatFrame");
+      if (frame.src) frame.contentWindow.location.reload();
+    }
+
+    function updateLoginPanel() {
+      document.getElementById("loginPanel").classList.toggle("hidden", !!authToken);
+      if (!authToken) hideDiagnosticsBanner();
     }
     let residentsList = [];
     let currentSelectedMonth = "";
@@ -2149,16 +2098,10 @@
     let seatFrameRoom = ""; // 一覧の「開く」から座席表を初めて読み込むとき、開く居室
     let seatFrameStale = true; // 名簿を保存したら、座席表タブを次に開いたとき読み直す
     async function postToGas(body) {
-      if (!currentGasUrl) return null;
+      if (!authToken) return null;
       pendingGasSaves++;
       try {
-        const res = await fetch(currentGasUrl, {
-          method: "POST",
-          redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(body)
-        });
-        const json = JSON.parse(await res.text());
+        const json = await callGas(body);
         if (json && json.status === "success") seatFrameStale = true;
         return json && json.status === "success" ? json : null;
       } catch (err) {
@@ -2245,18 +2188,18 @@
 
       updateConnectionStatus("checking", "スプレッドシートと同期中...");
 
-      // 未登録の端末では、端末に残ったキャッシュも含めて利用者データを一切表示しない
-      if (!currentGasUrl) {
+      // ログインしていない端末では、端末に残ったキャッシュも含めて利用者データを一切表示しない
+      if (!authToken) {
         residentsList = [];
         renderMainTable();
         renderDischargedTable();
         updateDischargedBadge();
-        updateUnregisteredNotice();
-        updateConnectionStatus("offline", "この端末は未登録");
+        updateLoginPanel();
+        updateConnectionStatus("offline", "ログインしていません");
         if (syncIcon) syncIcon.classList.remove("pulse-sync");
         return;
       }
-      updateUnregisteredNotice();
+      updateLoginPanel();
 
       // 初期表示用（画面が真っ白になるのを防ぐため前回収集キャッシュを表示）
       const cached = localStorage.getItem(STORAGE_KEY_OFFLINE_DATA);
@@ -2271,19 +2214,8 @@
 
       // スプレッドシートからの最新取得通信
       try {
-        const response = await fetch(currentGasUrl, {
-          method: "GET",
-          redirect: "follow"
-        });
-
-        const textResponse = await response.text();
-        let json;
-        try {
-          json = JSON.parse(textResponse);
-        } catch (jsonErr) {
-          console.error("サーバー応答がJSONではありません:", textResponse);
-          throw new Error("GASがJSON以外のデータを返しました。デプロイ権限が『全員』になっているかご確認ください。");
-        }
+        const json = await callGas({ action: "getAll" });
+        if (!authToken) return; // パスワードが変わっていてログイン画面に戻った
 
         if (json.status === "success" && Array.isArray(json.residents)) {
           // スプレッドシート側のデータ（身長、メモ欄の体重データ等）を取り込んで統合
@@ -2459,7 +2391,7 @@
       }
 
       // スプレッドシート(GAS)へ、変更した全員分を1回の通信でまとめて保存（途中で画面を閉じても取りこぼさない）
-      if (currentGasUrl) {
+      if (authToken) {
         showToast(`${updatedResidents.length}名分をスプレッドシートへ送信中...（完了まで画面を閉じないでください）`, "info");
         const patch = { weights: [dateVal, currentSelectedMonth] };
         const json = await postToGas({
@@ -2482,7 +2414,7 @@
           warnSaveFailed(`${updatedResidents.map(r => r.room).join("・")}号室の体重`);
         }
       } else {
-        showToast("この端末は未登録のため保存できません。管理者に登録を依頼してください", "warning");
+        showToast("ログインしていないため保存できません", "warning");
       }
     }
 
@@ -2514,7 +2446,7 @@
     // Googleドライブから往診ファイル一覧を取得（GAS経由）
     let isFetchingMedicalRecords = false;
     async function fetchMedicalRecordsFromDrive(forceRefresh = false) {
-      if (!currentGasUrl) return [];
+      if (!authToken) return [];
       if (!forceRefresh && cachedMedicalRecords && cachedMedicalRecords.length > 0) {
         return cachedMedicalRecords;
       }
@@ -2522,11 +2454,8 @@
 
       isFetchingMedicalRecords = true;
       try {
-        const url = `${currentGasUrl}?action=getMedicalRecords`;
-        const res = await fetch(url, { method: "GET", redirect: "follow" });
-        const text = await res.text();
-        let json;
-        try { json = JSON.parse(text); } catch(e) {}
+        const json = await callGas({ action: "getMedicalRecords" });
+        if (!authToken) return [];
 
         if (json && json.status === "success" && Array.isArray(json.files)) {
           cachedMedicalRecords = json.files;
@@ -3168,7 +3097,7 @@
       showToast(`${formatReiwaDate(dateVal)}: ${weight}kg を保存中...`, "info");
 
       // スプレッドシート(GAS)へ送信
-      if (currentGasUrl) {
+      if (authToken) {
         const target = selectedResident;
         const ok = await saveResidentToGas(target, { weights: [dateVal, monthPart] });
         if (ok) {
@@ -3208,7 +3137,7 @@
       renderMainTable();
       showToast(`${label}: ${weight}kg に修正中...`, "info");
 
-      if (currentGasUrl) {
+      if (authToken) {
         const touched = [recordKey];
         if (recordKey.length === 10) touched.push(recordKey.substring(0, 7));
         const ok = await saveResidentToGas(selectedResident, { weights: touched });
@@ -3243,7 +3172,7 @@
       renderTrendChart(selectedResident);
       renderWeightComparisonCard(selectedResident);
       renderMainTable();
-      if (currentGasUrl) {
+      if (authToken) {
         const touched = [recordKey];
         if (recordKey.length === 10) touched.push(recordKey.substring(0, 7));
         const ok = await saveResidentToGas(selectedResident, { weights: touched });
@@ -3276,7 +3205,7 @@
 
       showToast("スプレッドシートへ保存中...", "info");
 
-      if (currentGasUrl) {
+      if (authToken) {
         const ok = await saveResidentToGas(selectedResident, { fields: ["notes"] });
         if (ok) {
           showToast("ケアメモをスプレッドシートに保存しました");
@@ -3700,7 +3629,7 @@
       }
       showToast(`${withSama(res.name)}を在籍一覧へ復帰させました`);
 
-      if (currentGasUrl) {
+      if (authToken) {
         const ok = await saveResidentToGas(res, { fields: ["isDischarged"] });
         if (ok) {
           showToast("スプレッドシートへ復帰情報を保存しました");
@@ -3872,11 +3801,11 @@
     let basicCardTarget = null;
     let photoCache = null;
     async function loadPhotos() {
-      if (photoCache || !currentGasUrl) return photoCache || {};
+      if (photoCache || !authToken) return photoCache || {};
       try {
-        const res = await fetch(currentGasUrl + "?action=getSeatData", { method: "GET", redirect: "follow" });
-        const json = await res.json();
-        photoCache = (json && json.photos) || {};
+        const json = await callGas({ action: "getSeatData" });
+        if (json.status !== "success") return {};
+        photoCache = json.photos || {};
       } catch (e) { return {}; }
       return photoCache;
     }
@@ -4039,20 +3968,19 @@
       generateMonthOptions();
       if (window.lucide) window.lucide.createIcons();
 
-      // 登録リンク（QRコード）から開かれた場合は、この端末を登録する
-      const setupResult = applySetupFromHash();
+      // 以前の登録リンク（QRコード）で開かれたら、アドレスに残る接続先を消す
+      if (window.location.hash.startsWith("#setup=")) history.replaceState(null, "", window.location.pathname + window.location.search);
+
+      document.getElementById("loginPanel").addEventListener("submit", login);
+      document.getElementById("loginShowPass").addEventListener("change", e => {
+        document.getElementById("loginPass").type = e.target.checked ? "text" : "password";
+      });
+
+      // パスワード方式に変わる前の端末に残っている控えも消す（接続先が空のあいだは何もしない）
+      if (GAS_URL && !authToken) clearLocalData();
 
       // 初期データ同期開始
       loadDataFromSpreadsheet();
-      notifySetupResult(setupResult);
-
-      // アプリを開いたまま登録リンクを開いた場合（ページが再読み込みされない場合）にも対応
-      window.addEventListener("hashchange", () => {
-        const result = applySetupFromHash();
-        if (!result) return;
-        if (result === "registered" || result === "registered-homescreen") loadDataFromSpreadsheet();
-        notifySetupResult(result);
-      });
 
       // 基準年月変更イベント
       document.getElementById("selectedMonthSelect").addEventListener("change", (e) => {
@@ -4196,7 +4124,7 @@
         showToast("スプレッドシートへ保存中...", "info");
 
         // スプレッドシートへ保存（編集した項目だけを反映。居室番号を変えた場合は元の行を書き換える）
-        if (currentGasUrl) {
+        if (authToken) {
           const ok = await saveResidentToGas(
             selectedResident,
             { fields: ["name", "height", "gender", "careLevel", "admissionDate"] },
@@ -4231,7 +4159,7 @@
         renderMainTable();
 
         // GASへ削除リクエスト送信
-        if (currentGasUrl) {
+        if (authToken) {
           const ok = await postToGas({ action: "deleteResident", id: targetId, room: targetRoom });
           if (ok) {
             showToast(`${targetRoom}号室 ${targetName} を削除しました`);
@@ -4277,7 +4205,7 @@
         renderMainTable();
         document.getElementById("addResidentModal").classList.add("hidden");
         document.getElementById("addResidentForm").reset();
-        if (currentGasUrl) {
+        if (authToken) {
           const ok = await saveResidentToGas(newObj, null);
           if (ok) {
             showToast(`${room}号室 ${name} を登録しました`);
@@ -4287,85 +4215,17 @@
         }
       });
 
-      // 設定（端末の登録）モーダル
-      function syncSettingsInputs() {
-        document.getElementById("gasUrlInput").value = currentGasUrl;
-        document.getElementById("gasUrlError").classList.add("hidden");
-        document.getElementById("setupQrSection").classList.toggle("hidden", !currentGasUrl);
-        hideSetupQr();
-      }
-
-      function openSettingsModal() {
-        syncSettingsInputs();
-        document.getElementById("settingsModal").classList.remove("hidden");
-      }
-
-      function closeSettingsModal() {
-        hideSetupQr();
-        document.getElementById("settingsModal").classList.add("hidden");
-      }
-
-      function showSetupQr() {
-        const link = buildSetupLink();
-        const box = document.getElementById("setupQrImage");
-        if (!link || !box) return;
-        if (typeof window.qrcode !== "function") {
-          showToast("QRコードを表示できません（通信状況を確認してください）", "warning");
-          return;
-        }
-        const qr = window.qrcode(0, "M");
-        qr.addData(link);
-        qr.make();
-        box.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true });
-        const svg = box.querySelector("svg");
-        if (svg) { svg.style.width = "220px"; svg.style.height = "220px"; }
-        document.getElementById("setupQrBox").classList.remove("hidden");
-        document.getElementById("showSetupQrBtn").classList.add("hidden");
-      }
-
-      function hideSetupQr() {
-        const box = document.getElementById("setupQrImage");
-        if (box) box.innerHTML = "";
-        document.getElementById("setupQrBox").classList.add("hidden");
-        document.getElementById("showSetupQrBtn").classList.remove("hidden");
-      }
-
-      document.getElementById("openSettingsBtn").addEventListener("click", openSettingsModal);
-      document.getElementById("showTroubleshootingBtn").addEventListener("click", openSettingsModal);
-      document.getElementById("openSettingsFromNoticeBtn").addEventListener("click", openSettingsModal);
-      document.getElementById("closeSettingsModalBtn").addEventListener("click", closeSettingsModal);
-      document.getElementById("showSetupQrBtn").addEventListener("click", showSetupQr);
-      document.getElementById("closeHomeScreenGuideBtn").addEventListener("click", () => {
-        clearSetupHash();
-        document.getElementById("homeScreenGuide").classList.add("hidden");
-      });
-      document.getElementById("hideSetupQrBtn").addEventListener("click", hideSetupQr);
-
-      document.getElementById("saveGasSettingsBtn").addEventListener("click", () => {
-        const url = document.getElementById("gasUrlInput").value.trim();
-        if (!isValidGasUrl(url)) {
-          document.getElementById("gasUrlError").classList.remove("hidden");
-          return;
-        }
-        currentGasUrl = url;
-        localStorage.setItem(STORAGE_KEY_GAS_URL, url);
-
-        closeSettingsModal();
-        loadDataFromSpreadsheet();
-        fetchMedicalRecordsFromDrive(true);
-        showToast("この端末を登録しました");
-      });
-
-      document.getElementById("clearGasUrlBtn").addEventListener("click", () => {
-        if (!confirm("この端末の登録を解除しますか？\n解除すると、この端末では利用者の記録が表示されなくなります。")) return;
-        currentGasUrl = "";
-        localStorage.removeItem(STORAGE_KEY_GAS_URL);
-        localStorage.removeItem(STORAGE_KEY_OFFLINE_DATA);
-        localStorage.removeItem(STORAGE_KEY_MEDICAL_CACHE);
-        cachedMedicalRecords = [];
-        closeSettingsModal();
-        loadDataFromSpreadsheet();
-        showToast("この端末の登録を解除しました");
+      // 設定モーダル
+      const settingsModal = document.getElementById("settingsModal");
+      ["openSettingsBtn", "showTroubleshootingBtn"].forEach(id => document.getElementById(id).addEventListener("click", () => {
+        document.getElementById("logoutBtn").classList.toggle("hidden", !authToken);
+        settingsModal.classList.remove("hidden");
+      }));
+      document.getElementById("closeSettingsModalBtn").addEventListener("click", () => settingsModal.classList.add("hidden"));
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        if (!confirm("この端末からログアウトしますか？\n次に使うときは、パスワードの入力が必要です。")) return;
+        settingsModal.classList.add("hidden");
+        logout("");
       });
 
       // 往診結果プレビューモーダル・ドライブ連携イベント
@@ -4399,8 +4259,13 @@
          ナビゲーション タブ イベントリスナー登録
          ========================================================================== */
       // ナビゲーションタブ切替（利用者情報・座席表・居室一覧・体重管理、利用者情報の中に退所者BOX）
-      const TAB_ACTIVE = "nav-module-btn px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-sm bg-emerald-800 text-white shadow-emerald-900/10 active:scale-95";
-      const TAB_INACTIVE = "nav-module-btn px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition bg-white text-slate-600 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 active:scale-95";
+      const TAB_BASE = "nav-module-btn px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition border active:scale-95 ";
+      const TAB_COLORS = { // [選択中, 選択していないとき]
+        navTabResidents: ["bg-emerald-800 border-emerald-800 text-white shadow-md", "bg-emerald-100 border-emerald-300 text-emerald-900 hover:bg-emerald-200"],
+        navTabWeight: ["bg-sky-700 border-sky-700 text-white shadow-md", "bg-sky-100 border-sky-300 text-sky-900 hover:bg-sky-200"],
+        navTabVisit: ["bg-violet-700 border-violet-700 text-white shadow-md", "bg-violet-100 border-violet-300 text-violet-900 hover:bg-violet-200"],
+        navTabSeats: ["bg-orange-700 border-orange-700 text-white shadow-md", "bg-orange-100 border-orange-300 text-orange-900 hover:bg-orange-200"]
+      };
       const views = {
         residents: document.getElementById("residentsInfoView"),
         seatframe: document.getElementById("seatFrameView"),
@@ -4418,8 +4283,7 @@
       function switchModuleTab(target) {
         views.seatframe.classList.remove("card-overlay");
         Object.values(views).forEach(v => v.classList.add("hidden"));
-        Object.values(tabs).forEach(id => { document.getElementById(id).className = TAB_INACTIVE; });
-        document.getElementById(tabs[target]).className = TAB_ACTIVE;
+        Object.keys(TAB_COLORS).forEach(id => { document.getElementById(id).className = TAB_BASE + TAB_COLORS[id][id === tabs[target] ? 0 : 1]; });
         if (target === "seats") {
           views.seatframe.classList.remove("hidden");
           openSeatFrame(target);
@@ -4437,7 +4301,7 @@
       function openSeatFrame(mode) {
         const frame = document.getElementById("seatFrame");
         if (!frame.src) {
-          frame.src = "seat.html?v=2026.12.23-1&embedded=1&mode=" + mode + (seatFrameRoom ? "&room=" + encodeURIComponent(seatFrameRoom) : "") /* 版を上げたらここも変える(古い座席表が残らないように) */;
+          frame.src = "seat.html?v=2026.12.23-3&embedded=1&mode=" + mode + (seatFrameRoom ? "&room=" + encodeURIComponent(seatFrameRoom) : "") /* 版を上げたらここも変える(古い座席表が残らないように) */;
           seatFrameStale = false;
           return;
         }
@@ -4461,6 +4325,7 @@
       }
       window.addEventListener("message", e => {
         if (e.origin !== location.origin || !e.data) return;
+        if (e.data.type === "auth-required" && authToken) logout("パスワードが変わりました。新しいパスワードを入れてください");
         if (e.data.type === "person-card-closed") showCardOverlay(false);
         if (e.data.type === "person-card-to-seats") switchModuleTab("seats");
       });
@@ -4561,7 +4426,7 @@
 
           showToast(`${withSama(selectedResident.name)}を退所者BOXへ移動しました`);
 
-          if (currentGasUrl) {
+          if (authToken) {
             const ok = await saveResidentToGas(selectedResident, { fields: ["isDischarged", "dischargeDate", "dischargeReason", "dischargeNotes"] });
             if (ok) {
               showToast("退所情報をスプレッドシートへ保存しました");

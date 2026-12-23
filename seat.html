@@ -3719,8 +3719,9 @@
 
     // ===== 利用者管理システム：名簿（スプレッドシート）とのつなぎ込み =====
     // 名簿の正本は利用者マスタ。居室＝入居中の方、座席＝「どの居室の方が座っているか」だけを保存する。
-    const GAS_URL_KEY = 'care_facility_gas_url'; // 親画面と同じ登録URL（端末ごとに登録。公開ファイルには書かない）
+    const GAS_URL_KEY = 'care_facility_gas_url'; // 親画面がログインしたときに入れる
     const GAS_URL_PATTERN = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/;
+    const TOKEN_KEY = 'care_facility_token';
     const DISCHARGED_MARK = '-退所-';
     // 詳細(JSON)に入れる項目。生年月日は名簿のメタ、写真は写真列、身長体重は体重管理から作る
     const DETAIL_KEYS = PERSON_PROFILE_KEYS.filter(k => ['birth', 'age', 'photo', 'heightWeight'].indexOf(k) === -1);
@@ -3733,6 +3734,7 @@
     let pushAgain = false;
 
     function gasUrl() {
+      if (!localStorage.getItem(TOKEN_KEY)) return '';
       const u = (localStorage.getItem(GAS_URL_KEY) || '').trim();
       return GAS_URL_PATTERN.test(u) ? u : '';
     }
@@ -3840,31 +3842,24 @@
       lastLayoutJson = JSON.stringify(layoutOf());
     }
 
-    async function getJson(url) {
-      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-      const j = JSON.parse(await res.text());
-      if (!j || j.status !== 'success') throw new Error((j && j.message) || '読み込み失敗');
-      return j;
-    }
-
     async function postJson(body) {
-      const res = await fetch(gasUrl(), { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+      const res = await fetch(gasUrl(), { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...body, token: localStorage.getItem(TOKEN_KEY) }) });
       const j = JSON.parse(await res.text());
-      if (!j || j.status !== 'success') throw new Error((j && j.message) || '保存失敗');
+      if (j && j.code === 'auth' && window.parent !== window) window.parent.postMessage({ type: 'auth-required' }, location.origin);
+      if (!j || j.status !== 'success') throw new Error((j && j.message) || '通信失敗');
       return j;
     }
 
     // 親画面からも呼ぶ（他のタブで名簿が変わったとき）
     window.pullFromGas = async function () {
-      const url = gasUrl();
-      if (!url) {
-        updateSyncStatus('error', 'この端末は未登録です');
+      if (!gasUrl()) {
+        updateSyncStatus('error', 'ログインしていません');
         return false;
       }
       if (pushing || autoSyncTimer) return false; // 保存待ちの変更を古い内容で消さない
       updateSyncStatus('syncing', '読み込み中...');
       try {
-        const [main, seat] = await Promise.all([getJson(url), getJson(url + '?action=getSeatData')]);
+        const [main, seat] = await Promise.all([postJson({ action: 'getAll' }), postJson({ action: 'getSeatData' })]);
         applyServerData(main, seat);
         switchFloor(currentFloor);
         updateSyncStatus('connected', '最新 ' + new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }));
