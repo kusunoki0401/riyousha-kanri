@@ -101,7 +101,7 @@
             🌸 利用者情報管理システム
             <span class="text-[10px] sm:text-xs font-normal bg-emerald-700/80 px-2 py-0.5 rounded-full border border-emerald-600">利用者情報・座席表・居室・体重</span>
           </h1>
-          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.23-3</span></p>
+          <p class="text-[11px] sm:text-xs text-emerald-200">有料老人ホーム 看護・介護・ケアマネ共有 <span class="opacity-60">v2026.12.23-4</span></p>
         </div>
       </div>
 
@@ -1390,12 +1390,14 @@
       photoCache = null;
     }
 
+    // 開いているカードや座席表も残さないよう、画面ごと読み込み直す
     function logout(message) {
       authToken = "";
       clearLocalData();
-      reloadSeatFrame();
-      loadDataFromSpreadsheet();
-      showLoginError(message);
+      if (message) sessionStorage.setItem("login_message", message);
+      pendingGasSaves = 0; // 「保存中」の確認で読み込み直しが止まらないように
+      document.getElementById("seatFrame").remove();
+      window.location.reload();
     }
 
     // 座席表は開き直すまで前の内容を持っているので、読み込み直して消す
@@ -3978,6 +3980,8 @@
 
       // パスワード方式に変わる前の端末に残っている控えも消す（接続先が空のあいだは何もしない）
       if (GAS_URL && !authToken) clearLocalData();
+      showLoginError(sessionStorage.getItem("login_message"));
+      sessionStorage.removeItem("login_message");
 
       // 初期データ同期開始
       loadDataFromSpreadsheet();
@@ -4301,7 +4305,7 @@
       function openSeatFrame(mode) {
         const frame = document.getElementById("seatFrame");
         if (!frame.src) {
-          frame.src = "seat.html?v=2026.12.23-3&embedded=1&mode=" + mode + (seatFrameRoom ? "&room=" + encodeURIComponent(seatFrameRoom) : "") /* 版を上げたらここも変える(古い座席表が残らないように) */;
+          frame.src = "seat.html?v=2026.12.23-4&embedded=1&mode=" + mode + (seatFrameRoom ? "&room=" + encodeURIComponent(seatFrameRoom) : "") /* 版を上げたらここも変える(古い座席表が残らないように) */;
           seatFrameStale = false;
           return;
         }
