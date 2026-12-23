@@ -365,8 +365,6 @@
               <div class="col-span-2 bg-amber-100 border-2 border-amber-400 rounded flex items-center justify-center font-bold text-[11px] text-amber-900 shadow-xs">
                 テーブル A-2
               </div>
-              <div></div>
-              <div id="label-seat-20" class="bg-amber-100 border-2 border-amber-400 rounded flex items-center justify-center font-bold text-[11px] text-amber-900 shadow-xs whitespace-nowrap">STカウンター前</div>
             </div>
 
             <!-- 上段・下席 (席4〜7) -->
@@ -375,9 +373,6 @@
               <div id="seat-5" class="seat-slot"></div>
               <div id="seat-6" class="seat-slot"></div>
               <div id="seat-7" class="seat-slot"></div>
-              <div></div>
-              <!-- 流し台寄りの席(3階のみ) -->
-              <div id="seat-20" class="seat-slot"></div>
             </div>
           </div>
 
@@ -402,7 +397,7 @@
 
             <!-- 下段テーブル本体 -->
             <div class="grid grid-cols-6 gap-1.5 w-full h-6 table-bar">
-              <div class="col-span-2 bg-amber-100 border-2 border-amber-400 rounded flex items-center justify-center font-bold text-[11px] text-amber-900 shadow-xs">
+              <div id="table-b1" class="col-span-2 bg-amber-100 border-2 border-amber-400 rounded flex items-center justify-center font-bold text-[11px] text-amber-900 shadow-xs">
                 テーブル B-1
               </div>
               <div class="col-span-2 bg-amber-100 border-2 border-amber-400 rounded flex items-center justify-center font-bold text-[11px] text-amber-900 shadow-xs">
@@ -411,6 +406,7 @@
               <div class="col-span-2 bg-amber-100 border-2 border-amber-400 rounded flex items-center justify-center font-bold text-[11px] text-amber-900 shadow-xs">
                 テーブル B-3
               </div>
+              <div id="label-seat-20" class="bg-amber-100 border-2 border-amber-400 rounded flex items-center justify-center font-bold text-[11px] text-amber-900 shadow-xs whitespace-nowrap">STカウンター前</div>
             </div>
 
             <!-- 下段・下席 (席14〜19) -->
@@ -421,6 +417,8 @@
               <div id="seat-17" class="seat-slot"></div>
               <div id="seat-18" class="seat-slot"></div>
               <div id="seat-19" class="seat-slot"></div>
+              <!-- 出入口寄りの席(3階のみ) -->
+              <div id="seat-20" class="seat-slot"></div>
             </div>
           </div>
 
@@ -1951,7 +1949,7 @@
         btn3.className = 'px-3 py-1 rounded-md text-xs font-bold transition bg-emerald-600 text-white shadow-sm';
         btn2.className = 'px-3 py-1 rounded-md text-xs font-bold transition text-slate-300 hover:text-white';
         badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold border border-blue-300';
-        badge.textContent = '3階ホール (計21席)';
+        badge.textContent = '3階ホール (計19席)';
       }
       titleInput.value = floorData[currentFloor].title;
       renderSeats();
@@ -2412,8 +2410,12 @@
     // 座席のレンダリング
     function renderSeats() {
       const seats = floorData[currentFloor].seats;
-      document.getElementById('seat-20').classList.toggle('invisible', Number(currentFloor) !== 3);
-      document.getElementById('label-seat-20').classList.toggle('invisible', Number(currentFloor) !== 3);
+      const is3F = Number(currentFloor) === 3;
+      document.getElementById('seat-20').classList.toggle('hidden', !is3F);
+      document.getElementById('label-seat-20').classList.toggle('hidden', !is3F);
+      // 3階のB-1は1席幅。席10・16(id 9・15)は使わない（古い画面から配置された方がいれば、見落とさないよう表示する）
+      document.getElementById('table-b1').classList.toggle('col-span-2', !is3F);
+      [9, 15].forEach(id => document.getElementById(`seat-${id}`).classList.toggle('hidden', is3F && !seats[id].name));
 
       seats.forEach(seat => {
         const slotEl = document.getElementById(`seat-${seat.id}`);
